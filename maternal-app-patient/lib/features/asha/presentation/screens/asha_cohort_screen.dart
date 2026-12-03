@@ -2,7 +2,10 @@ import 'package:chiguru_app_interface/core/constants/app_colors.dart';
 import 'package:chiguru_app_interface/core/services/asha_cohort_service.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
 import 'package:chiguru_app_interface/features/anemia_screener/presentation/screens/anemia_screener_screen.dart';
+import 'package:chiguru_app_interface/features/demo_hub/presentation/screens/judge_demo_control_screen.dart';
 import 'package:chiguru_app_interface/features/postnatal_vision/presentation/screens/postnatal_vision_screener_screen.dart';
+import 'package:chiguru_app_interface/features/asha/presentation/screens/asha_field_visit_screen.dart';
+import 'package:chiguru_app_interface/features/referral_tracker/presentation/screens/referral_tracker_screen.dart';
 import 'package:chiguru_app_interface/features/shell/presentation/screens/patient_shell_screen.dart';
 import 'package:chiguru_app_interface/features/voice_triage/presentation/widgets/voice_triage_sheet.dart';
 import 'package:chiguru_shared/chiguru_shared.dart';
@@ -79,6 +82,17 @@ class _AshaCohortScreenState extends State<AshaCohortScreen> {
         ),
         actions: [
           IconButton(
+            icon: const Icon(Icons.hub_rounded),
+            tooltip: 'Live Hardware & Demo Control',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => const JudgeDemoControlScreen()),
+              );
+            },
+          ),
+          IconButton(
             icon: const Icon(Icons.bloodtype_outlined),
             tooltip: 'Anemia Screener',
             onPressed: () {
@@ -96,6 +110,28 @@ class _AshaCohortScreenState extends State<AshaCohortScreen> {
                 context,
                 MaterialPageRoute(
                     builder: (_) => const PostnatalVisionScreenerScreen()),
+              );
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.assignment_add),
+            tooltip: 'Log Household Visit & Sync Queue',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => const AshaFieldVisitScreen()),
+              );
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.airport_shuttle_rounded),
+            tooltip: '108 Referral & RCH Tracker',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => const ReferralTrackerScreen()),
               );
             },
           ),

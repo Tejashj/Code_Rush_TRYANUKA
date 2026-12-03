@@ -25,7 +25,10 @@ import 'package:chiguru_app_interface/features/kick_contraction/presentation/scr
 import 'package:chiguru_app_interface/features/cuffless_ptt/presentation/screens/cuffless_ptt_screen.dart';
 import 'package:chiguru_app_interface/features/pph_shock/presentation/screens/pph_shock_monitor_screen.dart';
 import 'package:chiguru_app_interface/features/blood_loss_screener/presentation/screens/blood_loss_screener_screen.dart';
+import 'package:chiguru_app_interface/features/metabolic_tracker/presentation/screens/metabolic_tracker_screen.dart';
 import 'package:chiguru_app_interface/features/postnatal_vision/presentation/screens/postnatal_vision_screener_screen.dart';
+import 'package:chiguru_app_interface/features/referral_tracker/presentation/screens/referral_tracker_screen.dart';
+import 'package:chiguru_app_interface/features/demo_hub/presentation/screens/judge_demo_control_screen.dart';
 
 class FeaturesHubScreen extends StatelessWidget {
   const FeaturesHubScreen({super.key});
@@ -326,6 +329,51 @@ class FeaturesHubScreen extends StatelessWidget {
                         MaterialPageRoute(
                           builder: (_) =>
                               const PostnatalVisionScreenerScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  _FeatureTile(
+                    title: 'DIPSI GDM',
+                    subtitle: 'Glucose & TSH',
+                    icon: Icons.water_drop_rounded,
+                    color: Colors.teal.shade600,
+                    delay: 820,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const MetabolicTrackerScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  _FeatureTile(
+                    title: '108 Referral',
+                    subtitle: 'Monsoon & RCH',
+                    icon: Icons.airport_shuttle_rounded,
+                    color: Colors.indigo.shade600,
+                    delay: 840,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const ReferralTrackerScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  _FeatureTile(
+                    title: 'Demo Control',
+                    subtitle: 'ESP32 & Sync',
+                    icon: Icons.hub_rounded,
+                    color: Colors.indigo,
+                    delay: 820,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const JudgeDemoControlScreen(),
                         ),
                       );
                     },

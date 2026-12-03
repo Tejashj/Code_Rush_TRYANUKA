@@ -18,27 +18,32 @@ class PersonalBaselineEngine {
   PersonalBaselineEngine._();
 
   Database? _db;
+  final Map<String, List<VitalsReading>> _memoryFallback = {};
 
   Future<Database?> _ensureDb() async {
     if (kIsWeb) return null;
     if (_db != null) return _db;
-    final dbPath = await getDatabasesPath();
-    final path = p.join(dbPath, 'digital_twin_vitals_cache.db');
-    _db = await openDatabase(
-      path,
-      version: 1,
-      onCreate: (db, _) async {
-        await db.execute('''
-          CREATE TABLE IF NOT EXISTS vitals_7d_cache (
-            id TEXT PRIMARY KEY,
-            patient_id TEXT NOT NULL,
-            recorded_at TEXT NOT NULL,
-            payload_json TEXT NOT NULL
-          )
-        ''');
-      },
-    );
-    return _db;
+    try {
+      final dbPath = await getDatabasesPath();
+      final path = p.join(dbPath, 'digital_twin_vitals_cache.db');
+      _db = await openDatabase(
+        path,
+        version: 1,
+        onCreate: (db, _) async {
+          await db.execute('''
+            CREATE TABLE IF NOT EXISTS vitals_7d_cache (
+              id TEXT PRIMARY KEY,
+              patient_id TEXT NOT NULL,
+              recorded_at TEXT NOT NULL,
+              payload_json TEXT NOT NULL
+            )
+          ''');
+        },
+      );
+      return _db;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Pure statistical rolling baseline computation over up to 7 days of readings.
@@ -115,6 +120,10 @@ class PersonalBaselineEngine {
 
   /// Stores a vitals reading in the local 7-day cache for baseline tracking.
   Future<void> cacheReading(VitalsReading reading) async {
+    final memList = _memoryFallback.putIfAbsent(reading.patientId, () => []);
+    memList.removeWhere((e) => e.id == reading.id);
+    memList.add(reading);
+
     if (kIsWeb) {
       final prefs = await SharedPreferences.getInstance();
       final key = 'dt_vitals_${reading.patientId}';
@@ -224,7 +233,9 @@ class PersonalBaselineEngine {
 
   Future<List<VitalsReading>> _loadSqfliteReadings(String patientId) async {
     final db = await _ensureDb();
-    if (db == null) return [];
+    if (db == null) {
+      return List<VitalsReading>.from(_memoryFallback[patientId] ?? const []);
+    }
     final rows = await db.query(
       'vitals_7d_cache',
       where: 'patient_id = ?',

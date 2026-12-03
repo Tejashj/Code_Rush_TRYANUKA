@@ -5,6 +5,8 @@ import 'package:chiguru_app_interface/features/monitoring/presentation/screens/v
 import 'package:chiguru_app_interface/features/monitoring/presentation/screens/baby_position_screen.dart';
 import 'package:chiguru_app_interface/features/dashboard/presentation/widgets/fetal_health_analysis_card.dart';
 import 'package:chiguru_app_interface/features/digital_twin/presentation/widgets/digital_twin_dashboard_card.dart';
+import 'package:chiguru_app_interface/features/metabolic_tracker/presentation/screens/metabolic_tracker_screen.dart';
+import 'package:chiguru_app_interface/features/referral_tracker/presentation/screens/referral_tracker_screen.dart';
 import 'package:chiguru_app_interface/features/voice_triage/presentation/widgets/voice_triage_sheet.dart';
 import 'package:chiguru_app_interface/features/medmesh/patient_app/presentation/screens/home_screen.dart' as medmesh_app;
 
@@ -58,6 +60,40 @@ class PatientDashboardScreen extends StatelessWidget {
             const FetalHealthAnalysisCard(),
             const SizedBox(height: 16),
             const DigitalTwinDashboardCard(),
+            const SizedBox(height: 16),
+            UnifiedCard(
+              title: 'Malnad 108 Referral & RCH Slip',
+              description:
+                  'Live ambulance ETA with Agumbe/Tunga monsoon hazards, doctor transfer orders, and official RCH handover slip.',
+              icon: Icons.airport_shuttle_rounded,
+              buttonText: 'Track 108 & RCH Slip',
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const ReferralTrackerScreen(),
+                  ),
+                );
+              },
+              cardType: CardType.action,
+            ),
+            const SizedBox(height: 16),
+            UnifiedCard(
+              title: 'DIPSI GDM & Thyroid Tracker',
+              description:
+                  'Track fasting (<95) & 2h postprandial (<120 mg/dL) glucose, TSH, and Malnad low-GI ragi/millet meal plans.',
+              icon: Icons.water_drop_rounded,
+              buttonText: 'Open Metabolic Tracker',
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const MetabolicTrackerScreen(),
+                  ),
+                );
+              },
+              cardType: CardType.action,
+            ),
             const SizedBox(height: 16),
             UnifiedCard(
               title: 'MedMesh Offline P2P Mesh',

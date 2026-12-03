@@ -84,4 +84,34 @@ class FirebaseSyncService implements IRealtimeAlertBroadcaster {
       debugPrint('Firebase RTDB broadcast error: $e');
     }
   }
+
+  /// Watches live doctor SBAR/MNT/referral instructions written to
+  /// `/doctor_instructions/{district}/{patientId}` by `doctor-desktop-app`.
+  Stream<Map<String, dynamic>?> watchDoctorInstruction({
+    required String district,
+    required String patientId,
+  }) {
+    if (!_isInitialized) {
+      return Stream.value(null);
+    }
+    final safeDistrict = district.trim().isEmpty
+        ? 'default_district'
+        : district.replaceAll(RegExp(r'[.#$\[\]/]'), '_');
+    final safePatient = patientId.replaceAll(RegExp(r'[.#$\[\]/]'), '_');
+    try {
+      return FirebaseDatabase.instance
+          .ref('doctor_instructions/$safeDistrict/$safePatient')
+          .onValue
+          .map((event) {
+        final raw = event.snapshot.value;
+        if (raw is Map) {
+          return raw.map((k, v) => MapEntry(k.toString(), v));
+        }
+        return null;
+      });
+    } catch (e) {
+      debugPrint('Firebase watchDoctorInstruction error: $e');
+      return Stream.value(null);
+    }
+  }
 }

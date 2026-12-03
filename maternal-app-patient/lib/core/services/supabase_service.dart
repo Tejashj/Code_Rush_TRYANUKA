@@ -239,4 +239,112 @@ class SupabaseClinicalSyncService implements IClinicalSyncService {
       debugPrint('Supabase Postnatal Vision sync queued/skipped: $e');
     }
   }
+
+  @override
+  Future<void> syncMetabolicGlycemicLog(MetabolicGlycemicLog log) async {
+    final client = _client;
+    if (client == null) return;
+    try {
+      await client
+          .from(ChiguruSchema.metabolicGlycemicLogsTable)
+          .upsert(log.toJson());
+    } catch (e) {
+      debugPrint('Supabase Metabolic Glycemic sync queued/skipped: $e');
+    }
+  }
+
+  @override
+  Future<void> syncAshaFieldVisitLog(AshaFieldVisitLog log) async {
+    final client = _client;
+    if (client == null) return;
+    try {
+      await client
+          .from(ChiguruSchema.ashaFieldVisitsTable)
+          .upsert(log.toJson());
+    } catch (e) {
+      debugPrint('Supabase ASHA field visit sync queued/skipped: $e');
+    }
+  }
+
+  @override
+  Future<List<AmbulanceDispatchPlan>> fetchAmbulanceDispatches(
+      String patientId) async {
+    final client = _client;
+    if (client == null) return const [];
+    try {
+      final rows = await client
+          .from(ChiguruSchema.ambulanceDispatchesTable)
+          .select()
+          .eq('patient_id', patientId)
+          .order('created_at', ascending: false);
+      return (rows as List<dynamic>)
+          .whereType<Map<String, dynamic>>()
+          .map(AmbulanceDispatchPlan.fromJson)
+          .toList();
+    } catch (e) {
+      debugPrint('Supabase fetchAmbulanceDispatches error: $e');
+      return const [];
+    }
+  }
+
+  @override
+  Stream<List<AmbulanceDispatchPlan>> watchAmbulanceDispatches(
+      String patientId) {
+    final client = _client;
+    if (client == null) {
+      return Stream.value(const []);
+    }
+    try {
+      return client
+          .from(ChiguruSchema.ambulanceDispatchesTable)
+          .stream(primaryKey: ['id'])
+          .eq('patient_id', patientId)
+          .order('created_at', ascending: false)
+          .map((rows) => rows.map(AmbulanceDispatchPlan.fromJson).toList());
+    } catch (e) {
+      debugPrint('Supabase watchAmbulanceDispatches error: $e');
+      return Stream.value(const []);
+    }
+  }
+
+  @override
+  Future<List<ClinicalReferralPacket>> fetchClinicalReferralPackets(
+      String patientId) async {
+    final client = _client;
+    if (client == null) return const [];
+    try {
+      final rows = await client
+          .from(ChiguruSchema.clinicalReferralPacketsTable)
+          .select()
+          .eq('patient_id', patientId)
+          .order('generated_at', ascending: false);
+      return (rows as List<dynamic>)
+          .whereType<Map<String, dynamic>>()
+          .map(ClinicalReferralPacket.fromJson)
+          .toList();
+    } catch (e) {
+      debugPrint('Supabase fetchClinicalReferralPackets error: $e');
+      return const [];
+    }
+  }
+
+  @override
+  Stream<List<ClinicalReferralPacket>> watchClinicalReferralPackets(
+      String patientId) {
+    final client = _client;
+    if (client == null) {
+      return Stream.value(const []);
+    }
+    try {
+      return client
+          .from(ChiguruSchema.clinicalReferralPacketsTable)
+          .stream(primaryKey: ['packet_id'])
+          .eq('patient_id', patientId)
+          .order('generated_at', ascending: false)
+          .map((rows) => rows.map(ClinicalReferralPacket.fromJson).toList());
+    } catch (e) {
+      debugPrint('Supabase watchClinicalReferralPackets error: $e');
+      return Stream.value(const []);
+    }
+  }
 }

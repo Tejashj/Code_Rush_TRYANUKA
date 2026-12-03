@@ -1,12 +1,16 @@
+import '../models/ambulance_dispatch_plan.dart';
 import '../models/anemia_screening_result.dart';
+import '../models/asha_field_visit_log.dart';
 import '../models/blood_loss_gravimetric_log.dart';
 import '../models/camera_ppg_reading.dart';
+import '../models/clinical_referral_packet.dart';
 import '../models/cuffless_ptt_reading.dart';
 import '../models/digital_twin_forecast.dart';
 import '../models/doppler_nst_result.dart';
 import '../models/epds_record.dart';
 import '../models/fetal_kick_contraction_log.dart';
 import '../models/medmesh_emergency_packet.dart';
+import '../models/metabolic_glycemic_log.dart';
 import '../models/postnatal_vision_screening.dart';
 import '../models/pph_shock_assessment.dart';
 import '../models/prescription_alert.dart';
@@ -32,6 +36,16 @@ abstract interface class IClinicalSyncService {
   Future<void> syncCufflessPttReading(CufflessPttReading reading);
   Future<void> syncBloodLossGravimetricLog(BloodLossGravimetricLog log);
   Future<void> syncPostnatalVisionScreening(PostnatalVisionScreening screening);
+  Future<void> syncMetabolicGlycemicLog(MetabolicGlycemicLog log);
+  Future<void> syncAshaFieldVisitLog(AshaFieldVisitLog log);
+  Future<List<AmbulanceDispatchPlan>> fetchAmbulanceDispatches(String patientId);
+  Stream<List<AmbulanceDispatchPlan>> watchAmbulanceDispatches(String patientId);
+  Future<List<ClinicalReferralPacket>> fetchClinicalReferralPackets(
+    String patientId,
+  );
+  Stream<List<ClinicalReferralPacket>> watchClinicalReferralPackets(
+    String patientId,
+  );
 }
 
 /// Real-time push/RTDB broadcast contract for P0/P1 emergency alerts
