@@ -49,4 +49,11 @@ abstract final class ChiguruSchema {
 
   static String _sanitizeKey(String input) =>
       input.replaceAll(RegExp(r'[.#$\[\]/]'), '_');
+
+  // --- Care Orchestrator Additive Supabase Tables ---
+  static const String careAppointmentsTable = 'care_appointments';
+  static const String labTestBookingsTable = 'lab_test_bookings';
+  static const String maternalImmunizationsTable = 'maternal_immunizations';
+  static const String specialistAgentLogsTable = 'specialist_agent_logs';
+  static const String phcStockoutHeatmapTable = 'phc_stockout_heatmap';
 }
