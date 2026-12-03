@@ -126,7 +126,7 @@ def should_block_supine_or_inversion_yoga(
     if "preeclampsia" in normalized or "bleeding" in normalized:
         return (
             True,
-            "Supine and inversion poses are BLOCKED due to active preeclampsia/bleeding risk flags.",
+            "Supine and inversion poses are BLOCKED due to active preeclampsia or hemorrhage risk flags.",
         )
     if gestational_week >= 28:
         return (
