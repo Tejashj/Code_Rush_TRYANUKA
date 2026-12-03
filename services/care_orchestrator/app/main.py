@@ -5,6 +5,10 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.routers.agents import router as agents_router
+from app.routers.bookings import router as bookings_router
+from app.routers.immunizations import router as immunizations_router
+from app.routers.operations import router as operations_router
+from app.routers.records import router as records_router
 
 settings = get_settings()
 
@@ -28,6 +32,10 @@ app.add_middleware(
 )
 
 app.include_router(agents_router)
+app.include_router(bookings_router)
+app.include_router(immunizations_router)
+app.include_router(records_router)
+app.include_router(operations_router)
 
 
 @app.get("/health", tags=["health"])
