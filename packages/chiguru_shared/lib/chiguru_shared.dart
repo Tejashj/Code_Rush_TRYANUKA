@@ -26,3 +26,4 @@ export 'src/models/prescription_alert.dart';
 export 'src/models/subjective_checkin.dart';
 export 'src/models/vitals_reading.dart';
 export 'src/models/voice_triage_result.dart';
+export 'src/theme/chiguru_theme.dart';

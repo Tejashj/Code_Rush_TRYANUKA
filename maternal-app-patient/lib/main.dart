@@ -5,7 +5,7 @@ import 'package:chiguru_app_interface/core/services/firebase_sync_service.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
 import 'package:chiguru_app_interface/core/services/medmesh_integration_service.dart';
 import 'package:chiguru_app_interface/core/services/supabase_service.dart';
-import 'package:chiguru_app_interface/core/theme/app_theme.dart';
+import 'package:chiguru_shared/chiguru_shared.dart';
 import 'package:chiguru_app_interface/features/splash/presentation/screens/splash_screen.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -23,7 +23,7 @@ Future<void> main() async {
   await SupabaseService.initializeIfConfigured();
   await FirebaseSyncService.instance.initialize();
   await LocalAuthService.initialize();
-  await DemoCohortBootstrapper.seedIfOfflineOrUnconfigured();
+  await DemoCohortBootstrapper.syncLiveCohortFromCloud();
   await MedMeshIntegrationService.instance.initialize();
   await EasyLocalization.ensureInitialized();
 
@@ -55,7 +55,8 @@ class ChiguruApp extends StatelessWidget {
         supportedLocales: context.supportedLocales,
         locale: context.locale,
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
+        theme: ChiguruTheme.lightTheme,
+        darkTheme: ChiguruTheme.darkTheme,
         home: const SplashScreen(),
       ),
     );
