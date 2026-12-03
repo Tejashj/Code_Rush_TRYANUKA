@@ -1,0 +1,63 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: chiguru-clinical-ingress
+  namespace: chiguru-clinical
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-body-size: "16m"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: api.chiguru-malnad.local
+      http:
+        paths:
+          - path: /api/v1/gateway
+            pathType: Prefix
+            backend:
+              service:
+                name: ai-gateway-ops
+                port:
+                  number: 8080
+          - path: /api/v1/rag
+            pathType: Prefix
+            backend:
+              service:
+                name: ai-gateway-ops
+                port:
+                  number: 8080
+          - path: /api/v1/ocr
+            pathType: Prefix
+            backend:
+              service:
+                name: ai-gateway-ops
+                port:
+                  number: 8080
+          - path: /api/v1/telemetry
+            pathType: Prefix
+            backend:
+              service:
+                name: ai-gateway-ops
+                port:
+                  number: 8080
+          - path: /api/v1/agents
+            pathType: Prefix
+            backend:
+              service:
+                name: care-orchestrator
+                port:
+                  number: 8002
+          - path: /api/v1/bookings
+            pathType: Prefix
+            backend:
+              service:
+                name: care-orchestrator
+                port:
+                  number: 8002
+          - path: /api/v1/hr
+            pathType: Prefix
+            backend:
+              service:
+                name: hr-anomaly-agent
+                port:
+                  number: 8003

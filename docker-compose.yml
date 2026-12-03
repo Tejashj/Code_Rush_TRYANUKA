@@ -1,0 +1,118 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: chiguru-qdrant
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/6333'"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - chiguru-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: chiguru-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - chiguru-net
+
+  ai-gateway-ops:
+    build:
+      context: ./services/ai_gateway_ops
+      dockerfile: Dockerfile
+    container_name: chiguru-ai-gateway-ops
+    ports:
+      - "8001:8080"
+    environment:
+      - QDRANT_URL=http://qdrant:6333
+      - REDIS_URL=redis://redis:6379/0
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - LANGFUSE_PUBLIC_KEY=${LANGFUSE_PUBLIC_KEY:-}
+      - LANGFUSE_SECRET_KEY=${LANGFUSE_SECRET_KEY:-}
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    volumes:
+      - ai_gateway_traces:/app/traces
+    networks:
+      - chiguru-net
+
+  care-orchestrator:
+    profiles: ["full"]
+    build:
+      context: ./services/care_orchestrator
+      dockerfile: Dockerfile
+    container_name: chiguru-care-orchestrator
+    ports:
+      - "8002:8002"
+    environment:
+      - AI_GATEWAY_URL=http://ai-gateway-ops:8080
+      - REDIS_URL=redis://redis:6379/1
+      - SUPABASE_URL=${SUPABASE_URL:-}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:-}
+    depends_on:
+      ai-gateway-ops:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    networks:
+      - chiguru-net
+
+  hr-anomaly-agent:
+    profiles: ["full"]
+    build:
+      context: ./services/hr_anomaly_agent
+      dockerfile: Dockerfile
+    container_name: chiguru-hr-anomaly-agent
+    ports:
+      - "8003:8003"
+    environment:
+      - REDIS_URL=redis://redis:6379/2
+      - SUPABASE_URL=${SUPABASE_URL:-}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:-}
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8003/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    networks:
+      - chiguru-net
+
+networks:
+  chiguru-net:
+    driver: bridge
+
+volumes:
+  qdrant_storage:
+  redis_data:
+  ai_gateway_traces:

@@ -8,7 +8,7 @@ import 'package:chiguru_app_interface/core/services/supabase_service.dart';
 import 'package:chiguru_app_interface/features/subjective_vitals/core/bridge/biometric_stream_manager.dart';
 import 'package:chiguru_app_interface/features/subjective_vitals/core/database/schemas.dart';
 import 'package:chiguru_app_interface/features/voice_triage/platform/voice_triage_bridge.dart';
-import 'package:chiguru_app_interface/features/voice_triage/services/vernacular_clinical_mapper.dart';
+import 'package:chiguru_app_interface/features/voice_triage/services/voice_triage_service.dart';
 import 'package:chiguru_shared/chiguru_shared.dart';
 import 'package:flutter/material.dart';
 
@@ -92,7 +92,7 @@ class _VoiceTriageSheetState extends State<VoiceTriageSheet>
       return;
     }
     final patientId = LocalAuthService.effectivePatientId ?? 'local_patient';
-    final result = VernacularClinicalMapper.parse(
+    final result = VoiceTriageService.instance.parseOffline(
       transcript: text,
       preferredLanguage: _selectedLang,
       patientId: patientId,
@@ -101,6 +101,22 @@ class _VoiceTriageSheetState extends State<VoiceTriageSheet>
     setState(() {
       _parsedResult = result;
       _selectedLang = result.detectedLanguage;
+    });
+
+    unawaited(_enhanceWithGateway(text, patientId));
+  }
+
+  Future<void> _enhanceWithGateway(String text, String patientId) async {
+    final enhanced = await VoiceTriageService.instance.analyzeTranscript(
+      transcript: text,
+      preferredLanguage: _selectedLang,
+      patientId: patientId,
+      recordedByUserId: LocalAuthService.currentUserId,
+    );
+    if (!mounted || _transcriptController.text.trim() != text) return;
+    setState(() {
+      _parsedResult = enhanced;
+      _selectedLang = enhanced.detectedLanguage;
     });
   }
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
 import 'package:chiguru_app_interface/core/services/supabase_service.dart';
+import 'package:chiguru_app_interface/features/prescription/services/prescription_ocr_service.dart';
 import 'package:chiguru_shared/chiguru_shared.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -82,6 +83,41 @@ class _PrescriptionAnalysisScreenState
     });
 
     try {
+      final gatewayJson = await PrescriptionOcrService.instance.tryGatewayParse(
+        widget.extractedText,
+        patientId: LocalAuthService.effectivePatientId,
+      );
+      if (gatewayJson != null) {
+        if (mounted) {
+          final parsed = PrescriptionAnalysis.fromJson(gatewayJson);
+          setState(() {
+            _analysisResult = parsed;
+            _isLoading = false;
+          });
+          unawaited(
+            SupabaseClinicalSyncService.instance.syncPrescriptionAlert(
+              PrescriptionAlert(
+                id: 'rx_${DateTime.now().millisecondsSinceEpoch}',
+                patientId:
+                    LocalAuthService.effectivePatientId ?? 'local_patient',
+                recordedByUserId: LocalAuthService.currentUserId,
+                extractedText: widget.extractedText,
+                medications: parsed.medications
+                    .map((m) => MedicationRiskItem(
+                          name: m.name,
+                          usage: m.usage,
+                          pregnancySafety: m.pregnancySafety,
+                        ))
+                    .toList(),
+                generalAdvice: parsed.generalAdvice,
+                analyzedAt: DateTime.now().toUtc(),
+              ),
+            ),
+          );
+        }
+        return;
+      }
+
       final apiKey = dotenv.env['GEMINI_API_KEY'];
       if (apiKey == null) throw Exception('API Key not found');
 

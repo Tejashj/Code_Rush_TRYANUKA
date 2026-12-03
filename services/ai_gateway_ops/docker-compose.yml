@@ -1,0 +1,25 @@
+services:
+  ai-gateway-ops:
+    build: .
+    container_name: chiguru-ai-gateway-ops
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env.example
+    environment:
+      - QDRANT_URL=http://qdrant:6333
+    depends_on:
+      - qdrant
+    volumes:
+      - ./traces:/app/traces
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: chiguru-qdrant
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_storage:/qdrant/storage
+
+volumes:
+  qdrant_storage:
