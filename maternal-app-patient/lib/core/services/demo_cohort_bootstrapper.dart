@@ -7,7 +7,7 @@ import 'package:chiguru_app_interface/features/metabolic_tracker/services/metabo
 import 'package:chiguru_shared/chiguru_shared.dart';
 import 'package:flutter/foundation.dart';
 
-/// Seeds a pitch-ready offline Malnad maternal cohort under ASHA Kavitha
+/// Seeds a pitch-ready offline CHIGURU cohort under ASHA Kavitha
 /// (Thirthahalli PHC) whenever Supabase is unconfigured or unreachable, so
 /// hackathon judges testing Web or Android APK without cloud credentials
 /// immediately experience live 72h Digital Twin trajectories and clinical cases.
