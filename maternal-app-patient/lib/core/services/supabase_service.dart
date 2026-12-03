@@ -347,4 +347,18 @@ class SupabaseClinicalSyncService implements IClinicalSyncService {
       return Stream.value(const []);
     }
   }
+
+  @override
+  Future<void> syncFetalWombTwinSnapshot(
+      FetalWombTwinSnapshot snapshot) async {
+    final client = _client;
+    if (client == null) return;
+    try {
+      await client
+          .from(ChiguruSchema.fetalWombTwinsTable)
+          .upsert(snapshot.toJson());
+    } catch (e) {
+      debugPrint('Supabase fetal womb twin sync queued/skipped: $e');
+    }
+  }
 }

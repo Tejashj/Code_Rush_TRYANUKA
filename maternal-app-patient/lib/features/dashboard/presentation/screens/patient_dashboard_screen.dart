@@ -1,4 +1,5 @@
 import 'package:chiguru_app_interface/core/widgets/clinical_suite_quick_grid.dart';
+import 'package:chiguru_app_interface/features/fetal_womb_twin/presentation/screens/fetal_womb_twin_screen.dart';
 import 'package:chiguru_app_interface/features/asha/presentation/widgets/asha_cohort_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:chiguru_app_interface/features/vitals_anomaly/presentation/screens/vitals_anomaly_screen.dart';
@@ -182,6 +183,23 @@ class PatientDashboardScreen extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const VitalsAnomalyScreen()),
+                );
+              },
+              cardType: CardType.action,
+            ),
+            const SizedBox(height: 24),
+            UnifiedCard(
+              title: '4D Fetal & Womb Digital Twin',
+              description:
+                  'Interactive 3D womb & fetus reconstruction with trimester time-travel and placental perfusion simulation.',
+              icon: Icons.view_in_ar_rounded,
+              buttonText: 'Open 4D Womb Twin',
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const FetalWombTwinScreen(),
+                  ),
                 );
               },
               cardType: CardType.action,

@@ -64,7 +64,7 @@ void main() {
       );
 
       expect(find.text('Chiguru AI Clinical Suite'), findsOneWidget);
-      expect(find.text('12 Tools'), findsOneWidget);
+      expect(find.text('13 Tools'), findsOneWidget);
       expect(find.text('Digital Twin'), findsOneWidget);
       expect(find.text('Voice Triage'), findsOneWidget);
       expect(find.text('Anemia CV'), findsOneWidget);

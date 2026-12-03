@@ -8,6 +8,7 @@ import '../../digital_twin_inspector/providers/digital_twin_providers.dart';
 import '../../digital_twin_inspector/widgets/digital_twin_trajectory_panel.dart';
 import '../../digital_twin_inspector/widgets/hr_anomaly_agent_card.dart';
 import '../../digital_twin_inspector/widgets/vernacular_voice_triage_feed.dart';
+import '../../fetal_womb_twin/widgets/doctor_fetal_womb_twin_panel.dart';
 import '../widgets/clinical_decision_support_footer.dart';
 import '../../kick_contraction_monitor/widgets/kick_contraction_monitor_panel.dart';
 import '../../metabolic_console/widgets/metabolic_glycemic_panel.dart';
@@ -262,6 +263,11 @@ class PatientInspectorView extends ConsumerWidget {
                     ),
                     const SizedBox(height: 16),
                     const PatientReferralDispatchCard(),
+                    const SizedBox(height: 16),
+                    const DoctorFetalWombTwinPanel(),
+                    const ClinicalDecisionSupportFooter(
+                      moduleTag: '3D Fetal & Womb Digital Twin',
+                    ),
                     const SizedBox(height: 16),
                     // Phase 1: Guardrailed SBAR Clinical Triage Brief & Digital Twin Inspector
                     twinAsync.when(

@@ -1,5 +1,6 @@
 import 'package:chiguru_app_interface/core/constants/app_colors.dart';
 import 'package:chiguru_app_interface/core/widgets/clinical_decision_support_banner.dart';
+import 'package:chiguru_app_interface/features/fetal_womb_twin/presentation/screens/fetal_womb_twin_screen.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
 import 'package:chiguru_app_interface/features/asha/presentation/widgets/asha_cohort_banner.dart';
 import 'package:chiguru_app_interface/features/digital_twin/domain/digital_twin_snapshot.dart';
@@ -66,6 +67,18 @@ class _DigitalTwinDetailScreenState extends State<DigitalTwinDetailScreen> {
       appBar: AppBar(
         title: const Text('Multimodal Digital Twin'),
         actions: [
+          IconButton(
+            tooltip: '4D Fetal & Womb Twin',
+            icon: const Icon(Icons.view_in_ar_rounded),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const FetalWombTwinScreen(),
+                ),
+              );
+            },
+          ),
           IconButton(
             tooltip: 'Recompute & Sync',
             icon: const Icon(Icons.refresh_rounded),

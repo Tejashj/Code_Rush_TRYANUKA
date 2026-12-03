@@ -16,6 +16,7 @@ export 'src/models/doppler_nst_result.dart';
 export 'src/models/epds_record.dart';
 export 'src/models/facility_readiness_snapshot.dart';
 export 'src/models/fetal_kick_contraction_log.dart';
+export 'src/models/fetal_womb_twin_snapshot.dart';
 export 'src/models/maternal_profile.dart';
 export 'src/models/medmesh_emergency_packet.dart';
 export 'src/models/metabolic_glycemic_log.dart';

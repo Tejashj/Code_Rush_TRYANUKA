@@ -29,6 +29,7 @@ abstract final class ChiguruSchema {
   static const String ashaFieldVisitsTable = 'asha_field_visits';
   static const String clinicalReferralPacketsTable =
       'clinical_referral_packets';
+  static const String fetalWombTwinsTable = 'fetal_womb_twin_snapshots';
 
   // --- Supabase Storage Buckets ---
   static const String patientDocumentsBucket = 'patient_documents';

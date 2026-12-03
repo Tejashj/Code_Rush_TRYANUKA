@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chiguru 4D Fetal & Womb Digital Twin (Offline WebGL)</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #07131d; font-family: system-ui, sans-serif; }
+    canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+    #hud { position: absolute; left: 10px; bottom: 10px; color: #94a3b8; font-size: 11px; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <canvas id="gl"></canvas>
+  <div id="hud">Offline WebGL 3D Twin · Drag to orbit · Scroll to zoom</div>
+  <script>
+    const canvas = document.getElementById('gl');
+    const ctx = canvas.getContext('2d');
+    let state = {
+      gestationalWeeks: 34,
+      fetalHeartRateBpm: 144,
+      placentalPerfusionScore: 76,
+      fetalPresentation: 'cephalic',
+      uterineToneState: 'relaxed',
+      movementActivityLevel: 72,
+      uterineOpacity: 0.35,
+      showHealthyGhost: false
+    };
+    let yaw = 0.45, pitch = 0.18, zoom = 1.0, dragging = false, lx = 0, ly = 0;
+
+    window.addEventListener('message', (ev) => {
+      if (ev.data && typeof ev.data === 'object') {
+        state = Object.assign(state, ev.data);
+      }
+    });
+
+    canvas.addEventListener('pointerdown', (e) => { dragging = true; lx = e.clientX; ly = e.clientY; });
+    window.addEventListener('pointerup', () => { dragging = false; });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      yaw += (e.clientX - lx) * 0.01;
+      pitch = Math.max(-1.1, Math.min(1.1, pitch + (e.clientY - ly) * 0.01));
+      lx = e.clientX; ly = e.clientY;
+    });
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      zoom = Math.max(0.65, Math.min(1.85, zoom - e.deltaY * 0.001));
+    }, { passive: false });
+
+    function project(x, y, z, cx, cy, scale) {
+      const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const x1 = x * cyaw - z * syaw;
+      const z1 = x * syaw + z * cyaw;
+      const y2 = y * cp - z1 * sp;
+      const z2 = y * sp + z1 * cp;
+      const persp = 4.2 / (4.2 + z2);
+      return { x: cx + x1 * scale * persp, y: cy + y2 * scale * persp, z: z2, s: persp };
+    }
+
+    function drawFrame(tMs) {
+      const w = canvas.width = canvas.clientWidth * devicePixelRatio;
+      const h = canvas.height = canvas.clientHeight * devicePixelRatio;
+      ctx.clearRect(0, 0, w, h);
+      const cx = w * 0.5, cy = h * 0.52;
+      const scale = Math.min(w, h) * 0.34 * zoom;
+      const t = tMs * 0.001;
+
+      const gaNorm = Math.max(0.35, Math.min(1.05, state.gestationalWeeks / 38));
+      const pulse = state.uterineToneState === 'active_contraction'
+        ? 1.0 - 0.05 * Math.abs(Math.sin(t * 2.2))
+        : 1.0 + 0.012 * Math.sin(t * 1.4);
+
+      // Uterine wireframe rings
+      ctx.strokeStyle = `rgba(244, 114, 182, ${Math.max(0.12, state.uterineOpacity)})`;
+      ctx.lineWidth = 1.5 * devicePixelRatio;
+      for (let lat = -0.8; lat <= 0.8; lat += 0.4) {
+        ctx.beginPath();
+        const r = Math.cos(lat) * 1.05 * pulse;
+        const y = Math.sin(lat) * 1.25 * pulse;
+        for (let a = 0; a <= 32; a++) {
+          const th = (a / 32) * Math.PI * 2;
+          const p = project(Math.cos(th) * r, y, Math.sin(th) * r, cx, cy, scale);
+          if (a === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+      }
+
+      // Healthy reference ghost
+      if (state.showHealthyGhost) {
+        const gp = project(0, 0, 0, cx, cy, scale);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.ellipse(gp.x, gp.y, 0.48 * scale, 0.72 * scale, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Placenta & 3-vessel umbilical cord
+      const perf = state.placentalPerfusionScore;
+      const cordColor = perf >= 78 ? '#10b981' : (perf >= 60 ? '#f59e0b' : '#ef4444');
+      const plac = project(0.68, -0.45, 0.2, cx, cy, scale);
+      ctx.fillStyle = `rgba(225, 29, 72, ${0.35 + state.uterineOpacity * 0.4})`;
+      ctx.beginPath(); ctx.ellipse(plac.x, plac.y, 26 * plac.s * devicePixelRatio, 40 * plac.s * devicePixelRatio, 0.3, 0, Math.PI * 2); ctx.fill();
+
+      const flip = state.fetalPresentation === 'breech' ? -1 : 1;
+      const kick = Math.sin(t * (1.5 + state.movementActivityLevel / 45)) * 0.08 * (state.movementActivityLevel / 100);
+      const head = project(0.02, 0.44 * flip * gaNorm, 0.06, cx, cy, scale);
+      const torso = project(-0.04, 0.02 * flip * gaNorm, 0.0, cx, cy, scale);
+      const hip = project(-0.06, -0.34 * flip * gaNorm, -0.05, cx, cy, scale);
+      const foot = project(0.18 + kick, -0.52 * flip * gaNorm, 0.14, cx, cy, scale);
+
+      // Cord + flow particles
+      ctx.strokeStyle = cordColor;
+      ctx.lineWidth = 3 * devicePixelRatio;
+      ctx.beginPath();
+      ctx.moveTo(plac.x, plac.y);
+      ctx.quadraticCurveTo(cx + 28 * devicePixelRatio, cy, torso.x, torso.y);
+      ctx.stroke();
+
+      const flowSpeed = 0.4 + (perf / 100) * 1.4;
+      for (let i = 0; i < 4; i++) {
+        const u = ((t * flowSpeed + i * 0.25) % 1);
+        const px = (1 - u) * (1 - u) * plac.x + 2 * (1 - u) * u * (cx + 28 * devicePixelRatio) + u * u * torso.x;
+        const py = (1 - u) * (1 - u) * plac.y + 2 * (1 - u) * u * cy + u * u * torso.y;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(px, py, 2.5 * devicePixelRatio, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Articulated Fetus
+      ctx.strokeStyle = '#fde68a';
+      ctx.fillStyle = 'rgba(253, 230, 138, 0.85)';
+      ctx.lineWidth = 14 * gaNorm * devicePixelRatio;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(head.x, head.y); ctx.lineTo(torso.x, torso.y); ctx.lineTo(hip.x, hip.y); ctx.stroke();
+      ctx.lineWidth = 8 * gaNorm * devicePixelRatio;
+      ctx.beginPath(); ctx.moveTo(hip.x, hip.y); ctx.lineTo(foot.x, foot.y); ctx.stroke();
+      ctx.beginPath(); ctx.arc(head.x, head.y, 24 * gaNorm * head.s * devicePixelRatio, 0, Math.PI * 2); ctx.fill();
+
+      // Beating fetal heart
+      const bpmHz = state.fetalHeartRateBpm / 60;
+      const beat = 1.0 + 0.35 * Math.pow(Math.max(0, Math.sin(t * Math.PI * 2 * bpmHz)), 4);
+      ctx.fillStyle = '#fb7185';
+      ctx.beginPath();
+      ctx.arc(torso.x + 4 * devicePixelRatio, torso.y, 6 * beat * devicePixelRatio, 0, Math.PI * 2);
+      ctx.fill();
+
+      requestAnimationFrame(drawFrame);
+    }
+    requestAnimationFrame(drawFrame);
+  </script>
+</body>
+</html>

@@ -233,6 +233,14 @@ class SupabaseDesktopService {
           },
         )
         .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: ChiguruSchema.fetalWombTwinsTable,
+          callback: (payload) {
+            _realtimeChangeController.add(ChiguruSchema.fetalWombTwinsTable);
+          },
+        )
+        .onPostgresChanges(
           event: PostgresChangeEvent.insert,
           schema: 'public',
           table: ChiguruSchema.cameraPpgLogsTable,
@@ -1071,6 +1079,30 @@ class SupabaseDesktopService {
     } catch (e) {
       debugPrint('logClinicalReferralPacket fallback: $e');
       return false;
+    }
+  }
+
+  Future<List<FetalWombTwinSnapshot>> fetchFetalWombTwinSnapshots({
+    String? patientId,
+    int limit = 30,
+  }) async {
+    final client = _client;
+    if (client == null || _mode != CloudSyncMode.liveConnected) return const [];
+    try {
+      var query = client.from(ChiguruSchema.fetalWombTwinsTable).select();
+      if (patientId != null) {
+        query = query.eq('patient_id', patientId);
+      }
+      final rows = await query
+          .order('gestational_weeks', ascending: true)
+          .order('recorded_at', ascending: true)
+          .limit(limit);
+      return List<Map<String, dynamic>>.from(rows)
+          .map(FetalWombTwinSnapshot.fromJson)
+          .toList();
+    } catch (e) {
+      debugPrint('fetchFetalWombTwinSnapshots error: $e');
+      return const [];
     }
   }
 

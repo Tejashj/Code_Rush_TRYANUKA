@@ -1,6 +1,7 @@
 import 'package:chiguru_app_interface/core/services/asha_cohort_service.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
 import 'package:chiguru_app_interface/features/digital_twin/services/personal_baseline_engine.dart';
+import 'package:chiguru_app_interface/features/fetal_womb_twin/services/fetal_womb_twin_engine.dart';
 import 'package:chiguru_app_interface/core/services/supabase_service.dart';
 import 'package:chiguru_app_interface/features/metabolic_tracker/services/metabolic_tracker_service.dart';
 import 'package:chiguru_shared/chiguru_shared.dart';
@@ -103,6 +104,9 @@ class DemoCohortBootstrapper {
 
     // Pre-load 7-day rolling vitals history for PersonalBaselineEngine + DigitalTwin.
     await _seed7DayVitals(now);
+
+    // Pre-seed multi-week 4D Fetal & Womb longitudinal timelines for all 4 mothers.
+    await _seed4dFetalTimelines(now);
 
     // Pre-load Divya Shetty's DIPSI GDM metabolic log.
     try {
@@ -244,6 +248,22 @@ class DemoCohortBootstrapper {
           source: 'demo_seed',
           recordedAt: now.subtract(Duration(days: daysAgo)),
         ),
+      );
+    }
+  }
+
+  static Future<void> _seed4dFetalTimelines(DateTime now) async {
+    final engine = FetalWombTwinEngine.instance;
+    final configs = <({String id, int ga})>[
+      (id: 'pat_lakshmi_bai', ga: 34),
+      (id: 'pat_meena_kumari', ga: 28),
+      (id: 'pat_anitha_gowda', ga: 40),
+      (id: 'pat_divya_shetty', ga: 36),
+    ];
+    for (final cfg in configs) {
+      await engine.reconstructTimelineForPatient(
+        patientId: cfg.id,
+        currentGestationalWeeks: cfg.ga,
       );
     }
   }

@@ -361,6 +361,28 @@ CREATE TABLE IF NOT EXISTS public.hr_anomaly_alerts (
   recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- 11. Phase 11: 4D Longitudinal Fetal & Womb Digital Twin Snapshots
+CREATE TABLE IF NOT EXISTS public.fetal_womb_twin_snapshots (
+  id TEXT PRIMARY KEY,
+  patient_id TEXT NOT NULL,
+  recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  gestational_weeks INTEGER NOT NULL,
+  estimated_fetal_weight_grams DOUBLE PRECISION NOT NULL,
+  growth_percentile DOUBLE PRECISION NOT NULL DEFAULT 50.0,
+  biparietal_diameter_mm DOUBLE PRECISION NOT NULL,
+  head_circumference_mm DOUBLE PRECISION NOT NULL,
+  abdominal_circumference_mm DOUBLE PRECISION NOT NULL,
+  femur_length_mm DOUBLE PRECISION NOT NULL,
+  fetal_heart_rate_bpm DOUBLE PRECISION NOT NULL,
+  placental_perfusion_score DOUBLE PRECISION NOT NULL DEFAULT 0.85,
+  amniotic_fluid_index_cm DOUBLE PRECISION NOT NULL DEFAULT 12.0,
+  fetal_presentation TEXT NOT NULL DEFAULT 'cephalic',
+  uterine_tone_state TEXT NOT NULL DEFAULT 'relaxed',
+  movement_activity_level DOUBLE PRECISION NOT NULL DEFAULT 0.75,
+  clinical_stage_notes TEXT NOT NULL DEFAULT '',
+  is_projected_forecast BOOLEAN NOT NULL DEFAULT FALSE
+);
+
 -- ============================================================================
 -- Indexes for low-latency Doctor Command Center & ASHA cohort queries
 -- ============================================================================
@@ -384,6 +406,7 @@ CREATE INDEX IF NOT EXISTS idx_asha_visits_patient_time ON public.asha_field_vis
 CREATE INDEX IF NOT EXISTS idx_referral_packets_patient_time ON public.clinical_referral_packets (patient_id, generated_at DESC);
 CREATE INDEX IF NOT EXISTS idx_maternal_hr_logs_patient_time ON public.maternal_hr_logs (patient_id, recorded_at DESC);
 CREATE INDEX IF NOT EXISTS idx_hr_anomaly_alerts_patient_time ON public.hr_anomaly_alerts (patient_id, recorded_at DESC);
+CREATE INDEX IF NOT EXISTS idx_fetal_womb_twin_patient_time ON public.fetal_womb_twin_snapshots (patient_id, gestational_weeks ASC, recorded_at DESC);
 
 -- ============================================================================
 -- Supabase Realtime Publication Setup (Idempotent)
@@ -414,7 +437,8 @@ DECLARE
     'asha_field_visits',
     'clinical_referral_packets',
     'maternal_hr_logs',
-    'hr_anomaly_alerts'
+    'hr_anomaly_alerts',
+    'fetal_womb_twin_snapshots'
   ];
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime') THEN

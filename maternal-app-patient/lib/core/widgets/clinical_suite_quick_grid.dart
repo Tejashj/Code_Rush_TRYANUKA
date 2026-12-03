@@ -6,6 +6,7 @@ import 'package:chiguru_app_interface/features/cuffless_ptt/presentation/screens
 import 'package:chiguru_app_interface/features/demo_hub/presentation/screens/judge_demo_control_screen.dart';
 import 'package:chiguru_app_interface/features/digital_twin/presentation/screens/digital_twin_detail_screen.dart';
 import 'package:chiguru_app_interface/features/doppler_nst/presentation/screens/doppler_nst_screen.dart';
+import 'package:chiguru_app_interface/features/fetal_womb_twin/presentation/screens/fetal_womb_twin_screen.dart';
 import 'package:chiguru_app_interface/features/kick_contraction/presentation/screens/kick_contraction_screen.dart';
 import 'package:chiguru_app_interface/features/metabolic_tracker/presentation/screens/metabolic_tracker_screen.dart';
 import 'package:chiguru_app_interface/features/postnatal_vision/presentation/screens/postnatal_vision_screener_screen.dart';
@@ -28,6 +29,13 @@ class ClinicalSuiteQuickGrid extends StatelessWidget {
         icon: Icons.hub_outlined,
         color: const Color(0xFF0F766E),
         onTap: () => _push(context, const DigitalTwinDetailScreen()),
+      ),
+      _SuiteToolItem(
+        title: '4D Womb Twin',
+        subtitle: '3D & Biometry',
+        icon: Icons.view_in_ar_rounded,
+        color: const Color(0xFF0E7490),
+        onTap: () => _push(context, const FetalWombTwinScreen()),
       ),
       _SuiteToolItem(
         title: 'Voice Triage',
@@ -151,7 +159,7 @@ class ClinicalSuiteQuickGrid extends StatelessWidget {
                 ),
               ),
               Text(
-                '12 Tools',
+                '13 Tools',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,

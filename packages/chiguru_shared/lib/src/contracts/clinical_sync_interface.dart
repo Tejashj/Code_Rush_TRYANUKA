@@ -9,6 +9,7 @@ import '../models/digital_twin_forecast.dart';
 import '../models/doppler_nst_result.dart';
 import '../models/epds_record.dart';
 import '../models/fetal_kick_contraction_log.dart';
+import '../models/fetal_womb_twin_snapshot.dart';
 import '../models/medmesh_emergency_packet.dart';
 import '../models/metabolic_glycemic_log.dart';
 import '../models/postnatal_vision_screening.dart';
@@ -38,6 +39,7 @@ abstract interface class IClinicalSyncService {
   Future<void> syncPostnatalVisionScreening(PostnatalVisionScreening screening);
   Future<void> syncMetabolicGlycemicLog(MetabolicGlycemicLog log);
   Future<void> syncAshaFieldVisitLog(AshaFieldVisitLog log);
+  Future<void> syncFetalWombTwinSnapshot(FetalWombTwinSnapshot snapshot);
   Future<List<AmbulanceDispatchPlan>> fetchAmbulanceDispatches(String patientId);
   Stream<List<AmbulanceDispatchPlan>> watchAmbulanceDispatches(String patientId);
   Future<List<ClinicalReferralPacket>> fetchClinicalReferralPackets(
