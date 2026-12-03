@@ -10,6 +10,7 @@ import 'package:chiguru_app_interface/features/support/presentation/screens/chat
 import 'package:chiguru_app_interface/features/support/presentation/screens/sos_screen.dart';
 import 'package:chiguru_app_interface/features/support/presentation/screens/hosp_list.dart';
 import 'package:chiguru_app_interface/features/prescription/presentation/screens/prescription_home_screen.dart';
+import 'package:chiguru_app_interface/features/monitoring/presentation/screens/maternal_monitoring_screen.dart';
 
 import 'package:chiguru_app_interface/features/vitals_anomaly/presentation/screens/vitals_anomaly_screen.dart' as vitals_anomaly;
 import 'package:chiguru_app_interface/features/subjective_vitals/features/daily_checkin_screen.dart' as subjective_vitals;
@@ -432,6 +433,16 @@ class FeaturesHubScreen extends StatelessWidget {
                     delay: 1000,
                     onTap: () {
                       Navigator.push(context, MaterialPageRoute(builder: (_) => PrescriptionHomeScreen()));
+                    },
+                  ),
+                  _FeatureTile(
+                    title: 'Live Sensor',
+                    subtitle: 'FSR + ECG',
+                    icon: Icons.sensors_rounded,
+                    color: Colors.teal.shade600,
+                    delay: 1100,
+                    onTap: () {
+                      Navigator.push(context, MaterialPageRoute(builder: (_) => const MaternalMonitoringScreen()));
                     },
                   ),
                 ],

@@ -1,0 +1,99 @@
+{
+  "anemia_screener.tflite": {
+    "size_kb": 10.9,
+    "latency_ms": 0.126,
+    "hb_mae_gdl": 0.304,
+    "accuracy_pct": 65.75,
+    "macro_f1": 0.6441,
+    "macro_auroc": 0.9351,
+    "macro_prauc": 0.7912,
+    "critical_sensitivity_pct": 85.33,
+    "ece": 0.2322
+  },
+  "blood_loss_pad_cnn.tflite": {
+    "size_kb": 44.9,
+    "latency_ms": 0.056,
+    "qbl_mae_ml": 21.75,
+    "accuracy_pct": 100.0,
+    "macro_f1": 1.0,
+    "macro_auroc": 1.0,
+    "macro_prauc": 1.0,
+    "critical_sensitivity_pct": 100.0,
+    "ece": 0.034
+  },
+  "postnatal_vision_cnn.tflite": {
+    "size_kb": 45.2,
+    "latency_ms": 0.061,
+    "bilirubin_mae_mgdl": 1.526,
+    "jaundice": {
+      "accuracy_pct": 100.0,
+      "macro_f1": 1.0,
+      "macro_auroc": 1.0,
+      "macro_prauc": 1.0,
+      "critical_sensitivity_pct": 100.0,
+      "ece": 0.0004
+    },
+    "wound": {
+      "accuracy_pct": 100.0,
+      "macro_f1": 1.0,
+      "macro_auroc": 1.0,
+      "macro_prauc": 1.0,
+      "critical_sensitivity_pct": 100.0,
+      "ece": 0.0004
+    }
+  },
+  "doppler_nst_1dcnn.tflite": {
+    "size_kb": 28.8,
+    "latency_ms": 0.011,
+    "fhr_mae_bpm": 7.6,
+    "stv_mae_ms": 7.83,
+    "accuracy_pct": 76.08,
+    "macro_f1": 0.7601,
+    "macro_auroc": 0.9114,
+    "macro_prauc": 0.8377,
+    "critical_sensitivity_pct": 96.25,
+    "ece": 0.2094
+  },
+  "camera_ppg_1dcnn.tflite": {
+    "size_kb": 28.7,
+    "latency_ms": 0.01,
+    "hr_mae_bpm": 1.67,
+    "spo2_mae_pct": 1.95,
+    "sbp_mae_mmhg": 2.78
+  },
+  "kick_contraction_tcn.tflite": {
+    "size_kb": 10.7,
+    "latency_ms": 0.007,
+    "accuracy_pct": 100.0,
+    "macro_f1": 1.0,
+    "macro_auroc": 1.0,
+    "macro_prauc": 1.0,
+    "critical_sensitivity_pct": 100.0,
+    "ece": 0.0002
+  },
+  "pph_shock_tcn.tflite": {
+    "size_kb": 29.4,
+    "latency_ms": 0.016,
+    "reserve_mae_pct": 7.15,
+    "accuracy_pct": 100.0,
+    "macro_f1": 1.0,
+    "macro_auroc": 1.0,
+    "macro_prauc": 1.0,
+    "critical_sensitivity_pct": 100.0,
+    "ece": 0.0013
+  },
+  "digital_twin_forecaster.tflite": {
+    "size_kb": 30.3,
+    "latency_ms": 0.003,
+    "preeclampsia_mae_pct": 5.44,
+    "preterm_mae_pct": 5.88
+  },
+  "maternal_autoencoder.tflite": {
+    "size_kb": 6.8,
+    "latency_ms": 0.004,
+    "auroc": 0.9736,
+    "prauc": 0.9642,
+    "f1": 0.8803,
+    "anomaly_sensitivity_pct": 85.5
+  }
+}

@@ -2,6 +2,7 @@ import 'package:chiguru_app_interface/core/widgets/chiguru_clay_kit.dart';
 import 'package:chiguru_app_interface/core/widgets/clinical_suite_quick_grid.dart';
 import 'package:chiguru_shared/chiguru_shared.dart';
 import 'package:chiguru_app_interface/features/fetal_womb_twin/presentation/screens/fetal_womb_twin_screen.dart';
+import 'package:chiguru_app_interface/features/monitoring/presentation/screens/maternal_monitoring_screen.dart';
 import 'package:chiguru_app_interface/features/asha/presentation/widgets/asha_cohort_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:chiguru_app_interface/features/vitals_anomaly/presentation/screens/vitals_anomaly_screen.dart';
@@ -190,6 +191,23 @@ class PatientDashboardScreen extends StatelessWidget {
               cardType: CardType.action,
             ),
             const SizedBox(height: 24),
+            UnifiedCard(
+              title: 'Live Maternal Sensor (FSR + ECG)',
+              description:
+                  'Connect to FSR-Monitor Wi-Fi (192.168.4.1) for real-time AD8232 ECG BPM and single-zone abdominal FSR pressure.',
+              icon: Icons.sensors_rounded,
+              buttonText: 'Open Live Sensor',
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const MaternalMonitoringScreen(),
+                  ),
+                );
+              },
+              cardType: CardType.monitoring,
+            ),
+            const SizedBox(height: 16),
             UnifiedCard(
               title: '4D Fetal & Womb Digital Twin',
               description:

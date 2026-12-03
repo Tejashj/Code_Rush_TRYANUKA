@@ -1,5 +1,5 @@
 {
-  "val_fhr_mae_bpm": 4.101,
-  "val_class_acc_pct": 85.0,
-  "tflite_bytes": 29432
+  "val_fhr_mae_bpm": 3.998,
+  "val_class_acc_pct": 94.33,
+  "tflite_bytes": 29452
 }

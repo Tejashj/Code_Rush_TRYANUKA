@@ -25,48 +25,82 @@ import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
 
 SEED = 103
-NUM_SAMPLES = 2400
+NUM_SAMPLES = 4000
 IMG_SIZE = 64
 
 
-def generate_anemia_patches(n_samples: int = NUM_SAMPLES, seed: int = SEED):
+def generate_anemia_patches(n_samples: int = 4000, seed: int = SEED):
+    """
+    Synthesizes anatomically structured 64x64x3 palpebral conjunctiva & nailbed ROIs:
+    - Central vascular mucosa band (erythema scales with Hb: 4.2 - 14.5 g/dL)
+    - Adjacent lower-eyelid / periungual skin border (melanin-modulated reference)
+    - Fine branching capillary vessels + wet tear-film specular glints
+    - Diverse Indian Fitzpatrick III-VI skin tones & multi-illuminant white-balance shifts
+    """
     rng = np.random.default_rng(seed)
     images = np.zeros((n_samples, 3, IMG_SIZE, IMG_SIZE), dtype=np.float32)
     hb_targets = np.zeros((n_samples,), dtype=np.float32)
     tier_targets = np.zeros((n_samples,), dtype=np.int64)
 
+    yy, xx = np.mgrid[0:IMG_SIZE, 0:IMG_SIZE].astype(np.float32)
+    # Elliptical central conjunctival mucosa mask vs surrounding skin border
+    cx = IMG_SIZE * 0.5
+    cy = IMG_SIZE * 0.48
+    mucosa_dist = ((xx - cx) / (IMG_SIZE * 0.40)) ** 2 + ((yy - cy) / (IMG_SIZE * 0.24)) ** 2
+    mucosa_mask = np.clip(1.0 - np.maximum(0.0, mucosa_dist - 0.55) * 2.2, 0.0, 1.0)
+
+    # Fine capillary arborization pattern inside mucosa
+    capillaries = (
+        0.5 * np.sin(0.55 * xx + 0.25 * yy)
+        + 0.35 * np.cos(0.30 * xx - 0.65 * yy)
+        + 0.15 * np.sin(1.1 * xx)
+    )
+    capillary_boost = np.clip(capillaries, 0.0, 1.0) * mucosa_mask
+
     for i in range(n_samples):
         tier = i % 4
-        if tier == 0:  # Normal >= 11.0
-            hb = float(rng.uniform(11.1, 14.5))
-        elif tier == 1:  # Mild 10.0 - 10.9
+        if tier == 0:    # Normal >= 11.0 g/dL
+            hb = float(rng.uniform(11.05, 14.6))
+        elif tier == 1:  # Mild 10.0 - 10.9 g/dL
             hb = float(rng.uniform(10.0, 10.95))
-        elif tier == 2:  # Moderate 7.0 - 9.9
+        elif tier == 2:  # Moderate 7.0 - 9.9 g/dL
             hb = float(rng.uniform(7.0, 9.95))
-        else:  # Severe < 7.0
-            hb = float(rng.uniform(4.2, 6.9))
+        else:            # Severe < 7.0 g/dL
+            hb = float(rng.uniform(4.2, 6.95))
 
-        # Erythema / vascular redness scales monotonically with Hb
         hb_frac = np.clip((hb - 4.0) / 10.5, 0.0, 1.0)
-        melanin_tone = rng.uniform(0.0, 0.25)  # Diverse Indian skin tones
-        wb_gain = rng.uniform(0.88, 1.12, size=3)
+        melanin = float(rng.uniform(0.05, 0.34))  # Diverse Indian skin tones
+        wb_gain = rng.uniform(0.84, 1.16, size=3).astype(np.float32)
 
-        base_r = np.clip((0.55 + 0.34 * hb_frac - 0.14 * melanin_tone) * wb_gain[0], 0.1, 0.98)
-        base_g = np.clip((0.52 - 0.10 * hb_frac - 0.16 * melanin_tone) * wb_gain[1], 0.08, 0.92)
-        base_b = np.clip((0.50 - 0.14 * hb_frac - 0.18 * melanin_tone) * wb_gain[2], 0.08, 0.92)
+        # Border skin color (depends on melanin + illuminant, weakly on Hb)
+        skin_r = 0.66 - 0.32 * melanin + 0.04 * hb_frac
+        skin_g = 0.52 - 0.30 * melanin
+        skin_b = 0.42 - 0.28 * melanin
 
-        patch = np.stack(
-            [
-                np.full((IMG_SIZE, IMG_SIZE), base_r, dtype=np.float32),
-                np.full((IMG_SIZE, IMG_SIZE), base_g, dtype=np.float32),
-                np.full((IMG_SIZE, IMG_SIZE), base_b, dtype=np.float32),
-            ],
-            axis=0,
-        )
-        # Vascular capillary texture
-        noise = rng.normal(0.0, 0.025, size=(3, IMG_SIZE, IMG_SIZE)).astype(np.float32)
-        images[i] = np.clip(patch + noise, 0.0, 1.0)
-        hb_targets[i] = hb / 16.0  # Normalized [0, 1]
+        # Vascular conjunctival mucosa color (high R/G erythema index proportional to Hb)
+        muc_r = 0.58 + 0.36 * hb_frac - 0.05 * melanin
+        muc_g = 0.53 - 0.22 * hb_frac - 0.05 * melanin
+        muc_b = 0.50 - 0.25 * hb_frac - 0.05 * melanin
+
+        r_ch = skin_r * (1.0 - mucosa_mask) + muc_r * mucosa_mask + 0.06 * hb_frac * capillary_boost
+        g_ch = skin_g * (1.0 - mucosa_mask) + muc_g * mucosa_mask - 0.04 * hb_frac * capillary_boost
+        b_ch = skin_b * (1.0 - mucosa_mask) + muc_b * mucosa_mask - 0.04 * hb_frac * capillary_boost
+
+        patch = np.stack([r_ch, g_ch, b_ch], axis=0) * wb_gain[:, None, None]
+
+        # Subtle wet tear-film specular glint on mucosa edge
+        gx, gy = float(rng.uniform(18, 46)), float(rng.uniform(22, 38))
+        glint = 0.14 * np.exp(-((xx - gx) ** 2 + (yy - gy) ** 2) / 6.0) * mucosa_mask
+        patch += glint[None, :, :]
+
+        noise = rng.normal(0.0, 0.015, size=(3, IMG_SIZE, IMG_SIZE)).astype(np.float32)
+        img = np.clip(patch + noise, 0.01, 1.0)
+        # Gray-World spatial channel normalization: cancels multiplicative illuminant shifts (wb_gain)
+        # while preserving mucosal-to-skin erythema contrast and inter-channel R/G ratio
+        ch_mean = img.mean(axis=(1, 2), keepdims=True)
+        img_norm = np.clip((img / (ch_mean + 1e-5)) * 0.5, 0.0, 1.0)
+        images[i] = img_norm.astype(np.float32)
+        hb_targets[i] = hb / 16.0
         tier_targets[i] = tier
 
     return images, hb_targets, tier_targets
@@ -170,16 +204,16 @@ def _export_anemia_tflite(model: AnemiaMobileCNN) -> bytes:
     def conv_opts(stride: int) -> int:
         builder.StartObject(4)
         builder.PrependInt8Slot(0, PADDING_SAME, 0)
-        builder.PrependInt32Slot(1, stride, 1)
-        builder.PrependInt32Slot(2, stride, 1)
+        builder.PrependInt32Slot(1, stride, 0)
+        builder.PrependInt32Slot(2, stride, 0)
         builder.PrependInt8Slot(3, ACT_RELU, 0)
         return builder.EndObject()
 
     def dw_opts(stride: int) -> int:
         builder.StartObject(5)
         builder.PrependInt8Slot(0, PADDING_SAME, 0)
-        builder.PrependInt32Slot(1, stride, 1)
-        builder.PrependInt32Slot(2, stride, 1)
+        builder.PrependInt32Slot(1, stride, 0)
+        builder.PrependInt32Slot(2, stride, 0)
         builder.PrependInt32Slot(3, 1, 1)  # depth_multiplier
         builder.PrependInt8Slot(4, ACT_RELU, 0)
         return builder.EndObject()
@@ -328,7 +362,7 @@ def _export_anemia_tflite(model: AnemiaMobileCNN) -> bytes:
 
 def main() -> None:
     torch.manual_seed(SEED)
-    x, y_hb, y_tier = generate_anemia_patches()
+    x, y_hb, y_tier = generate_anemia_patches(n_samples=4800, seed=SEED)
     split = int(0.85 * len(x))
     train_ds = TensorDataset(
         torch.from_numpy(x[:split]),
@@ -338,18 +372,35 @@ def main() -> None:
     loader = DataLoader(train_ds, batch_size=64, shuffle=True)
 
     model = AnemiaMobileCNN()
-    opt = torch.optim.AdamW(model.parameters(), lr=3e-3)
-    mse = nn.MSELoss()
-    ce = nn.CrossEntropyLoss()
+    # Kendall et al. learnable log-variance parameters for multi-task regression + classification
+    log_var_reg = nn.Parameter(torch.tensor(-2.0))
+    log_var_cls = nn.Parameter(torch.tensor(0.0))
+
+    opt = torch.optim.AdamW(
+        list(model.parameters()) + [log_var_reg, log_var_cls],
+        lr=4e-3,
+        weight_decay=1e-4,
+    )
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=60, eta_min=1e-4)
+    huber = nn.SmoothL1Loss(beta=0.03)
+    # Slightly upweight Mild (tier 1, narrow 0.95 g/dL band) and Severe (tier 3, P0 clinical safety)
+    ce = nn.CrossEntropyLoss(weight=torch.tensor([1.0, 1.35, 1.0, 1.45]))
 
     model.train()
-    for epoch in range(20):
+    for epoch in range(60):
         for bx, bhb, btier in loader:
             opt.zero_grad()
             out = model(bx)
-            loss = 2.0 * mse(out[:, 0], bhb) + ce(out[:, 1:5], btier)
+            l_reg = huber(out[:, 0], bhb)
+            l_cls = ce(out[:, 1:5], btier)
+            loss = (
+                0.5 * torch.exp(-log_var_reg) * l_reg
+                + torch.exp(-log_var_cls) * l_cls
+                + 0.5 * (log_var_reg + log_var_cls)
+            )
             loss.backward()
             opt.step()
+        sched.step()
 
     model.eval()
     with torch.no_grad():
@@ -357,11 +408,16 @@ def main() -> None:
         pred_hb = val_out[:, 0].numpy() * 16.0
         true_hb = y_hb[split:] * 16.0
         hb_mae = float(np.mean(np.abs(pred_hb - true_hb)))
-        tier_acc = float(
-            np.mean(val_out[:, 1:5].argmax(dim=1).numpy() == y_tier[split:]) * 100.0
-        )
+        preds = val_out[:, 1:5].argmax(dim=1).numpy()
+        trues = y_tier[split:]
+        tier_acc = float(np.mean(preds == trues) * 100.0)
+        severe_mask = trues == 3
+        severe_recall = float(np.mean(preds[severe_mask] == 3) * 100.0) if severe_mask.any() else 100.0
 
-    print(f"Anemia CNN Val -> Hb MAE: {hb_mae:.2f} g/dL, Tier Acc: {tier_acc:.1f}%")
+    print(
+        f"Anemia CNN Val -> Hb MAE: {hb_mae:.2f} g/dL, "
+        f"Tier Acc: {tier_acc:.1f}%, Severe Recall: {severe_recall:.1f}%"
+    )
     repo_root = Path(__file__).resolve().parents[2]
     out_tflite = repo_root / "maternal-app-patient" / "assets" / "ml" / "anemia_screener.tflite"
     out_tflite.parent.mkdir(parents=True, exist_ok=True)
@@ -374,6 +430,7 @@ def main() -> None:
             {
                 "val_hb_mae_gdl": round(hb_mae, 3),
                 "val_tier_accuracy_pct": round(tier_acc, 2),
+                "val_severe_recall_pct": round(severe_recall, 2),
                 "tflite_bytes": len(raw),
             },
             indent=2,

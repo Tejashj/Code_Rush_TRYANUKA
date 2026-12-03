@@ -10,6 +10,7 @@ import 'package:chiguru_app_interface/features/doppler_nst/presentation/screens/
 import 'package:chiguru_app_interface/features/fetal_womb_twin/presentation/screens/fetal_womb_twin_screen.dart';
 import 'package:chiguru_app_interface/features/kick_contraction/presentation/screens/kick_contraction_screen.dart';
 import 'package:chiguru_app_interface/features/metabolic_tracker/presentation/screens/metabolic_tracker_screen.dart';
+import 'package:chiguru_app_interface/features/monitoring/presentation/screens/maternal_monitoring_screen.dart';
 import 'package:chiguru_app_interface/features/postnatal_vision/presentation/screens/postnatal_vision_screener_screen.dart';
 import 'package:chiguru_app_interface/features/pph_shock/presentation/screens/pph_shock_monitor_screen.dart';
 import 'package:chiguru_app_interface/features/referral_tracker/presentation/screens/referral_tracker_screen.dart';
@@ -115,6 +116,13 @@ class ClinicalSuiteQuickGrid extends StatelessWidget {
         color: const Color(0xFF334155),
         onTap: () => _push(context, const JudgeDemoControlScreen()),
       ),
+      _SuiteToolItem(
+        title: 'Live Sensor',
+        subtitle: 'FSR + ECG',
+        icon: Icons.sensors_rounded,
+        color: const Color(0xFF0D6E52),
+        onTap: () => _push(context, const MaternalMonitoringScreen()),
+      ),
     ];
 
     return Container(
@@ -160,7 +168,7 @@ class ClinicalSuiteQuickGrid extends StatelessWidget {
                 ),
               ),
               Text(
-                '13 Tools',
+                '14 Tools',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
