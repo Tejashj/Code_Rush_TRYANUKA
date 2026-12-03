@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:chiguru_app_interface/core/constants/app_colors.dart';
+import 'package:chiguru_app_interface/core/widgets/chiguru_clay_kit.dart';
 import 'package:chiguru_app_interface/core/widgets/clinical_decision_support_banner.dart';
 import 'package:chiguru_app_interface/features/asha/presentation/widgets/asha_cohort_banner.dart';
 import 'package:chiguru_app_interface/features/pph_shock/services/pph_shock_analyzer_service.dart';
@@ -111,7 +112,7 @@ class _PphShockMonitorScreenState extends State<PphShockMonitorScreen> {
       (i) => FlSpot(i.toDouble(), _ppgPreview[i]),
     );
 
-    return Scaffold(
+    return ChiguruClayScaffold(
       bottomNavigationBar: const ClinicalDecisionSupportBanner(),
       appBar: AppBar(
         title: const Text('Pre-Crash PPH Shock Monitor'),
@@ -123,16 +124,12 @@ class _PphShockMonitorScreenState extends State<PphShockMonitorScreen> {
           children: [
             const AshaCohortBanner(),
             if (a != null)
-              Card(
-                elevation: 2,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  side: BorderSide(color: tierColor.withValues(alpha: 0.4)),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    children: [
+              ChiguruClayCard(
+                radius: 24,
+                padding: const EdgeInsets.all(16),
+                tint: tierColor,
+                child: Column(
+                  children: [
                       Row(
                         children: [
                           SizedBox(
@@ -212,45 +209,44 @@ class _PphShockMonitorScreenState extends State<PphShockMonitorScreen> {
                     ],
                   ),
                 ),
-              ),
             const SizedBox(height: 14),
-            Card(
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'MAX30102 PPG Dicrotic Notch Morphology',
-                      style:
-                          TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            ChiguruClayCard(
+              radius: 22,
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'MAX30102 PPG Dicrotic Notch Morphology',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13.5,
+                      color: ChiguruTheme.inkPrimary,
                     ),
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      height: 150,
-                      child: LineChart(
-                        LineChartData(
-                          titlesData: const FlTitlesData(show: false),
-                          gridData: const FlGridData(show: true),
-                          borderData: FlBorderData(show: false),
-                          lineBarsData: [
-                            LineChartBarData(
-                              spots: ppgSpots.isEmpty
-                                  ? const [FlSpot(0, 0), FlSpot(1, 0)]
-                                  : ppgSpots,
-                              isCurved: true,
-                              color: tierColor,
-                              barWidth: 2.5,
-                              dotData: const FlDotData(show: false),
-                            ),
-                          ],
-                        ),
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    height: 150,
+                    child: LineChart(
+                      LineChartData(
+                        titlesData: const FlTitlesData(show: false),
+                        gridData: const FlGridData(show: true),
+                        borderData: FlBorderData(show: false),
+                        lineBarsData: [
+                          LineChartBarData(
+                            spots: ppgSpots.isEmpty
+                                ? const [FlSpot(0, 0), FlSpot(1, 0)]
+                                : ppgSpots,
+                            isCurved: true,
+                            color: tierColor,
+                            barWidth: 2.5,
+                            dotData: const FlDotData(show: false),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 14),

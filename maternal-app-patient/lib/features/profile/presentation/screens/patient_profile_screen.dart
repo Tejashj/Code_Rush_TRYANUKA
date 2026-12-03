@@ -1,5 +1,6 @@
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
 import 'package:chiguru_app_interface/core/services/supabase_service.dart';
+import 'package:chiguru_app_interface/core/widgets/chiguru_clay_kit.dart';
 import 'package:chiguru_app_interface/features/asha/presentation/screens/asha_cohort_screen.dart';
 import 'package:chiguru_app_interface/features/authentication/presentation/bloc/auth_bloc.dart';
 import 'package:chiguru_app_interface/features/authentication/presentation/bloc/auth_event.dart';
@@ -513,37 +514,42 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
   }
 
   Widget _buildInfoCard({required ThemeData theme, required List<Widget> children}) {
-    return Card(
-      elevation: 2,
-      shadowColor: Colors.black.withOpacity(0.05),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: theme.colorScheme.secondary.withOpacity(0.3)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8.0),
-        child: Column(children: children),
-      ),
+    return ChiguruClayCard(
+      radius: 24,
+      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
+      child: Column(children: children),
     );
   }
 
   Widget _buildInfoTile(ThemeData theme, String title, String subtitle, IconData icon) {
+    final dark = ChiguruClay.isDark(context);
     return ListTile(
       leading: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.secondary.withOpacity(0.2),
-          borderRadius: BorderRadius.circular(10),
+        padding: const EdgeInsets.all(10),
+        decoration: ChiguruClay.insetWellDecoration(
+          context,
+          radius: 14,
+          tint: ChiguruTheme.emeraldPrimary,
         ),
-        child: Icon(icon, color: theme.colorScheme.primary),
+        child: Icon(icon, color: ChiguruTheme.emeraldPrimary),
       ),
       title: Text(
         title,
-        style: TextStyle(fontWeight: FontWeight.w600, color: Colors.grey.shade700, fontSize: 13),
+        style: TextStyle(
+          fontWeight: FontWeight.w600,
+          color: dark
+              ? Colors.white.withValues(alpha: 0.7)
+              : ChiguruTheme.inkSecondary,
+          fontSize: 13,
+        ),
       ),
       subtitle: Text(
         subtitle,
-        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black87),
+        style: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          color: dark ? Colors.white : ChiguruTheme.inkPrimary,
+        ),
       ),
     );
   }

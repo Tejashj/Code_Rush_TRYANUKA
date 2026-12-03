@@ -1,16 +1,17 @@
+import 'package:chiguru_shared/chiguru_shared.dart';
 import 'package:flutter/material.dart';
 
 // ─────────────────────────────────────────────────
-// Design tokens
+// Design tokens (aligned to ChiguruTheme + Claymorphism)
 // ─────────────────────────────────────────────────
-const Color kAuthBg = Color(0xFFF2F5F9);
-const Color kAuthHeader = Color(0xFF1A2040);
-const Color kAuthBlue = Color(0xFF2563EB);
-const Color kAuthNavy = Color(0xFF1A2040);
-const Color kAuthGray = Color(0xFF6B7280);
+const Color kAuthBg = ChiguruTheme.surfaceLight;
+const Color kAuthHeader = ChiguruTheme.emeraldPrimary;
+const Color kAuthBlue = ChiguruTheme.emeraldPrimary;
+const Color kAuthNavy = ChiguruTheme.inkPrimary;
+const Color kAuthGray = ChiguruTheme.inkSecondary;
 const Color kAuthWhite = Colors.white;
-const Color kAuthRed = Color(0xFFE53935);
-const Color kAuthBorder = Color(0xFFE5E7EB);
+const Color kAuthRed = ChiguruTheme.terracottaAccent;
+const Color kAuthBorder = ChiguruTheme.borderLight;
 const Color kAuthFieldBg = Color(0xFFFFFFFF);
 
 // ─────────────────────────────────────────────────

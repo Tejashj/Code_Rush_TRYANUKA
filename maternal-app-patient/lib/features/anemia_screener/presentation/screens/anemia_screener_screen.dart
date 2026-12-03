@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:chiguru_app_interface/core/constants/app_colors.dart';
+import 'package:chiguru_app_interface/core/widgets/chiguru_clay_kit.dart';
 import 'package:chiguru_app_interface/core/widgets/clinical_decision_support_banner.dart';
 import 'package:chiguru_app_interface/features/anemia_screener/services/anemia_screener_service.dart';
 import 'package:chiguru_app_interface/features/anemia_screener/services/color_calibration_processor.dart';
@@ -115,7 +116,7 @@ class _AnemiaScreenerScreenState extends State<AnemiaScreenerScreen> {
       _ => AppColors.tealAccent,
     };
 
-    return Scaffold(
+    return ChiguruClayScaffold(
       bottomNavigationBar: const ClinicalDecisionSupportBanner(),
       appBar: AppBar(
         title: const Text('Anemia Screener (CV + TFLite)'),
@@ -126,24 +127,28 @@ class _AnemiaScreenerScreenState extends State<AnemiaScreenerScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const AshaCohortBanner(),
-            SegmentedButton<AnemiaCaptureSite>(
-              segments: const [
-                ButtonSegment(
-                  value: AnemiaCaptureSite.conjunctiva,
-                  label: Text('Lower Eyelid Conjunctiva'),
-                  icon: Icon(Icons.visibility_outlined),
-                ),
-                ButtonSegment(
-                  value: AnemiaCaptureSite.nailbed,
-                  label: Text('Fingernail Bed'),
-                  icon: Icon(Icons.back_hand_outlined),
-                ),
-              ],
-              selected: {_captureSite},
-              onSelectionChanged: (s) {
-                setState(() => _captureSite = s.first);
-                if (_imageBytes != null) _analyzeBytes(_imageBytes!);
-              },
+            ChiguruClayCard(
+              radius: 20,
+              padding: const EdgeInsets.all(6),
+              child: SegmentedButton<AnemiaCaptureSite>(
+                segments: const [
+                  ButtonSegment(
+                    value: AnemiaCaptureSite.conjunctiva,
+                    label: Text('Lower Eyelid Conjunctiva'),
+                    icon: Icon(Icons.visibility_outlined),
+                  ),
+                  ButtonSegment(
+                    value: AnemiaCaptureSite.nailbed,
+                    label: Text('Fingernail Bed'),
+                    icon: Icon(Icons.back_hand_outlined),
+                  ),
+                ],
+                selected: {_captureSite},
+                onSelectionChanged: (s) {
+                  setState(() => _captureSite = s.first);
+                  if (_imageBytes != null) _analyzeBytes(_imageBytes!);
+                },
+              ),
             ),
             const SizedBox(height: 16),
             _buildGuidedViewfinder(),
@@ -151,16 +156,13 @@ class _AnemiaScreenerScreenState extends State<AnemiaScreenerScreen> {
             Row(
               children: [
                 Expanded(
-                  child: ElevatedButton.icon(
+                  child: ChiguruClayButton(
                     onPressed:
                         _processing ? null : () => _pickImage(ImageSource.camera),
-                    icon: const Icon(Icons.camera_alt_rounded),
-                    label: const Text('Capture'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
+                    icon: Icons.camera_alt_rounded,
+                    label: 'Capture',
+                    color: ChiguruTheme.emeraldPrimary,
+                    expanded: true,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -171,7 +173,7 @@ class _AnemiaScreenerScreenState extends State<AnemiaScreenerScreen> {
                     icon: const Icon(Icons.photo_library_outlined),
                     label: const Text('Gallery / Web'),
                     style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
                   ),
                 ),

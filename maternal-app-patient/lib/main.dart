@@ -1,11 +1,11 @@
 import 'package:chiguru_app_interface/core/providers/app_providers.dart';
+import 'package:chiguru_app_interface/core/theme/app_theme.dart';
 import 'package:chiguru_app_interface/core/services/demo_cohort_bootstrapper.dart';
 import 'package:chiguru_app_interface/core/services/env_config_service.dart';
 import 'package:chiguru_app_interface/core/services/firebase_sync_service.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
 import 'package:chiguru_app_interface/core/services/medmesh_integration_service.dart';
 import 'package:chiguru_app_interface/core/services/supabase_service.dart';
-import 'package:chiguru_shared/chiguru_shared.dart';
 import 'package:chiguru_app_interface/features/splash/presentation/screens/splash_screen.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -55,8 +55,8 @@ class ChiguruApp extends StatelessWidget {
         supportedLocales: context.supportedLocales,
         locale: context.locale,
         debugShowCheckedModeBanner: false,
-        theme: ChiguruTheme.lightTheme,
-        darkTheme: ChiguruTheme.darkTheme,
+        themeMode: ThemeMode.light,
+        theme: AppTheme.lightTheme,
         home: const SplashScreen(),
       ),
     );

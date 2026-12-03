@@ -1,3 +1,5 @@
+import 'package:chiguru_app_interface/core/widgets/chiguru_clay_kit.dart';
+import 'package:chiguru_shared/chiguru_shared.dart';
 import 'package:flutter/material.dart';
 
 class DoctorAppointmentCard extends StatelessWidget {
@@ -12,7 +14,6 @@ class DoctorAppointmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final String name = appointmentData['patientname']?.toString() ?? 'No Name';
     final String initial = name.isNotEmpty && name != 'No Name'
         ? name.substring(0, 1).toUpperCase()
@@ -20,84 +21,90 @@ class DoctorAppointmentCard extends StatelessWidget {
     final String date = appointmentData['date']?.toString() ?? 'No Date';
     final String time = appointmentData['time']?.toString() ?? 'No Time';
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 16),
-      elevation: 2,
-      shadowColor: Colors.black.withOpacity(0.05),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: theme.colorScheme.secondary.withOpacity(0.3)),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(20.0),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 28,
-                backgroundColor: theme.colorScheme.secondary.withOpacity(0.3),
-                child: Text(
-                  initial,
-                  style: TextStyle(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 24,
+    return ChiguruClayCard(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(18),
+      radius: 22,
+      tint: ChiguruTheme.emeraldPrimary,
+      onTap: onTap,
+      child: Row(
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            alignment: Alignment.center,
+            decoration: ChiguruClay.insetWellDecoration(
+              context,
+              radius: 18,
+              tint: ChiguruTheme.emeraldPrimary,
+            ),
+            child: Text(
+              initial,
+              style: const TextStyle(
+                color: ChiguruTheme.emeraldPrimary,
+                fontWeight: FontWeight.w800,
+                fontSize: 22,
+              ),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: ChiguruTheme.inkPrimary,
                   ),
                 ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                const SizedBox(height: 6),
+                Row(
                   children: [
+                    const Icon(
+                      Icons.calendar_month_outlined,
+                      size: 15,
+                      color: ChiguruTheme.inkSecondary,
+                    ),
+                    const SizedBox(width: 5),
                     Text(
-                      name,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: theme.colorScheme.primary,
+                      date,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: ChiguruTheme.inkSecondary,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.calendar_month_outlined,
-                          size: 16,
-                          color: Colors.black54,
+                    const SizedBox(width: 14),
+                    const Icon(
+                      Icons.access_time_rounded,
+                      size: 15,
+                      color: ChiguruTheme.inkSecondary,
+                    ),
+                    const SizedBox(width: 5),
+                    Flexible(
+                      child: Text(
+                        time,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: ChiguruTheme.inkSecondary,
+                          fontWeight: FontWeight.w600,
                         ),
-                        const SizedBox(width: 6),
-                        Text(
-                          date,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: Colors.black87,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        const Icon(
-                          Icons.access_time_rounded,
-                          size: 16,
-                          color: Colors.black54,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          time,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: Colors.black87,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ],
                 ),
-              ),
-              Icon(Icons.chevron_right, color: theme.colorScheme.secondary),
-            ],
+              ],
+            ),
           ),
-        ),
+          const Icon(
+            Icons.chevron_right_rounded,
+            color: ChiguruTheme.emeraldPrimary,
+          ),
+        ],
       ),
     );
   }
