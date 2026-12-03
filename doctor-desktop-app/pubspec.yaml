@@ -1,0 +1,38 @@
+name: chiguru_doctor_desktop
+description: "Chiguru Doctor & Primary Health Centre (PHC) Desktop Command Center for Malnad Maternal Healthcare."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  chiguru_shared:
+    path: ../packages/chiguru_shared
+
+  cupertino_icons: ^1.0.8
+  flutter_riverpod: ^2.5.1
+  fl_chart: ^1.2.0
+  supabase_flutter: ^2.9.1
+  http: ^1.2.1
+  dio: ^5.7.0
+  flutter_dotenv: ^5.2.1
+  intl: ^0.20.2
+  equatable: ^2.0.7
+  cryptography: ^2.7.0
+  uuid: ^4.5.1
+  path_provider: ^2.1.5
+  flutter_animate: ^4.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - .env

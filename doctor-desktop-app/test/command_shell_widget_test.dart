@@ -1,0 +1,99 @@
+import 'package:chiguru_doctor_desktop/app.dart';
+import 'package:chiguru_doctor_desktop/core/providers/service_providers.dart';
+import 'package:chiguru_doctor_desktop/core/services/desktop_device_identity_service.dart';
+import 'package:chiguru_doctor_desktop/features/gateway/providers/gateway_providers.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class _FakeDeviceIdentityNotifier extends DeviceIdentityNotifier {
+  _FakeDeviceIdentityNotifier(super.service) {
+    state = AsyncValue.data(
+      DesktopDeviceIdentity(
+        deviceId: 'phc-gw-test0001',
+        phcLabel: 'Thirthahalli PHC Command Desk',
+        signingPublicKeyBase64: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
+        signingPrivateKeyBase64: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
+        encryptionPublicKeyBase64: 'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=',
+        encryptionPrivateKeyBase64: 'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=',
+        createdAt: DateTime.utc(2026, 12, 3, 10, 0),
+      ),
+    );
+  }
+
+  @override
+  Future<void> load() async {}
+}
+
+void main() {
+  testWidgets(
+      'CommandShell navigates across all 4 clinical views and acknowledges P0 alerts',
+      (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          alarmMutedProvider.overrideWith((ref) => true),
+          gatewayDeviceIdentityProvider.overrideWith(
+            (ref) => _FakeDeviceIdentityNotifier(
+              DesktopDeviceIdentityService(),
+            ),
+          ),
+        ],
+        child: const ChiguruDoctorDesktopApp(),
+      ),
+    );
+
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    // 1. Triage Queue is initial view with seeded Malnad alerts
+    expect(find.text('CHIGURU PHC'), findsOneWidget);
+    expect(find.text('Kavitha Hegde'), findsWidgets);
+    expect(find.text('Acknowledge P0'), findsOneWidget);
+
+    // Acknowledge the active P0 alert from the banner
+    await tester.tap(find.text('Acknowledge P0'));
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // 2. Navigate to Cohort Registry
+    await tester.tap(find.text('Cohort Registry'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('MOTHER'), findsOneWidget);
+    expect(find.text('Thirthahalli PHC'), findsWidgets);
+
+    // 3. Navigate to Patient Inspector
+    await tester.tap(find.text('Patient Inspector'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(
+      find.text('Vitals Telemetry History (BP, Heart Rate & SpO₂)'),
+      findsOneWidget,
+    );
+    expect(find.text('EPDS Postnatal Mental Health Trend'), findsOneWidget);
+    expect(
+      find.text('Subjective Preeclampsia & Neuro-Visual Check-ins'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Prescription Safety Flags (OCR + Pregnancy Guardrails)'),
+      findsOneWidget,
+    );
+
+    // 4. Navigate to MedMesh Gateway
+    await tester.tap(find.text('MedMesh Gateway'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(
+      find.text('Persisted PHC Gateway DeviceIdentity (Ed25519 + X25519)'),
+      findsOneWidget,
+    );
+    expect(find.text('phc-gw-test0001'), findsOneWidget);
+    expect(find.text('Connected Local MedMesh Sink Nodes'), findsOneWidget);
+    expect(find.text('Synced Delay-Tolerant Packets (DTN Audit Log)'), findsOneWidget);
+  });
+}
