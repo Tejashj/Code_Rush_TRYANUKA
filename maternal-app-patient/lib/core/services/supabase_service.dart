@@ -134,4 +134,109 @@ class SupabaseClinicalSyncService implements IClinicalSyncService {
       debugPrint('Supabase Voice Triage sync queued/skipped: $e');
     }
   }
+
+  @override
+  Future<void> syncAnemiaScreening(AnemiaScreeningResult result) async {
+    final client = _client;
+    if (client == null) return;
+    try {
+      await client
+          .from(ChiguruSchema.anemiaScreeningsTable)
+          .upsert(result.toJson());
+    } catch (e) {
+      debugPrint('Supabase Anemia Screening sync queued/skipped: $e');
+    }
+  }
+
+  @override
+  Future<void> syncCameraPpgReading(CameraPpgReading reading) async {
+    final client = _client;
+    if (client == null) return;
+    try {
+      await client
+          .from(ChiguruSchema.cameraPpgLogsTable)
+          .upsert(reading.toJson());
+    } catch (e) {
+      debugPrint('Supabase Camera PPG sync queued/skipped: $e');
+    }
+  }
+
+  @override
+  Future<void> syncDopplerNstResult(DopplerNstResult result) async {
+    final client = _client;
+    if (client == null) return;
+    try {
+      await client
+          .from(ChiguruSchema.dopplerNstStripsTable)
+          .upsert(result.toJson());
+    } catch (e) {
+      debugPrint('Supabase Doppler NST sync queued/skipped: $e');
+    }
+  }
+
+  @override
+  Future<void> syncKickContractionLog(FetalKickContractionLog log) async {
+    final client = _client;
+    if (client == null) return;
+    try {
+      await client
+          .from(ChiguruSchema.kickContractionLogsTable)
+          .upsert(log.toJson());
+    } catch (e) {
+      debugPrint('Supabase Kick/Contraction sync queued/skipped: $e');
+    }
+  }
+
+  @override
+  Future<void> syncPphShockAssessment(PphShockAssessment assessment) async {
+    final client = _client;
+    if (client == null) return;
+    try {
+      await client
+          .from(ChiguruSchema.pphShockAssessmentsTable)
+          .upsert(assessment.toJson());
+    } catch (e) {
+      debugPrint('Supabase PPH Shock sync queued/skipped: $e');
+    }
+  }
+
+  @override
+  Future<void> syncCufflessPttReading(CufflessPttReading reading) async {
+    final client = _client;
+    if (client == null) return;
+    try {
+      await client
+          .from(ChiguruSchema.cufflessPttLogsTable)
+          .upsert(reading.toJson());
+    } catch (e) {
+      debugPrint('Supabase Cuffless PTT sync queued/skipped: $e');
+    }
+  }
+
+  @override
+  Future<void> syncBloodLossGravimetricLog(BloodLossGravimetricLog log) async {
+    final client = _client;
+    if (client == null) return;
+    try {
+      await client
+          .from(ChiguruSchema.bloodLossLogsTable)
+          .upsert(log.toJson());
+    } catch (e) {
+      debugPrint('Supabase Blood Loss sync queued/skipped: $e');
+    }
+  }
+
+  @override
+  Future<void> syncPostnatalVisionScreening(
+      PostnatalVisionScreening screening) async {
+    final client = _client;
+    if (client == null) return;
+    try {
+      await client
+          .from(ChiguruSchema.postnatalVisionScreeningsTable)
+          .upsert(screening.toJson());
+    } catch (e) {
+      debugPrint('Supabase Postnatal Vision sync queued/skipped: $e');
+    }
+  }
 }

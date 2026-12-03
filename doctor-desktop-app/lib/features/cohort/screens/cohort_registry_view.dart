@@ -3,10 +3,54 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/service_providers.dart';
 import '../../../core/theme/clinical_theme.dart';
+import '../../asha_ops/widgets/asha_field_ops_panel.dart';
 import '../providers/cohort_providers.dart';
 
 class CohortRegistryView extends ConsumerWidget {
   const CohortRegistryView({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return DefaultTabController(
+      length: 2,
+      child: Column(
+        children: [
+          Container(
+            color: ClinicalTheme.bgSurface,
+            child: const TabBar(
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
+              indicatorColor: ClinicalTheme.primaryTeal,
+              labelColor: ClinicalTheme.primaryTeal,
+              unselectedLabelColor: ClinicalTheme.textSecondary,
+              tabs: [
+                Tab(
+                  icon: Icon(Icons.table_chart_outlined, size: 17),
+                  text: 'Mother Cohort Registry',
+                ),
+                Tab(
+                  icon: Icon(Icons.directions_walk_rounded, size: 17),
+                  text: 'ASHA Field Ops & Sync Telemetry',
+                ),
+              ],
+            ),
+          ),
+          const Expanded(
+            child: TabBarView(
+              children: [
+                _MotherCohortTableTab(),
+                AshaFieldOpsPanel(),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MotherCohortTableTab extends ConsumerWidget {
+  const _MotherCohortTableTab();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -14,6 +14,21 @@ abstract final class ChiguruSchema {
   static const String biometricDataTable = 'biometric_data';
   static const String digitalTwinForecastsTable = 'digital_twin_forecasts';
   static const String voiceTriageLogsTable = 'voice_triage_logs';
+  static const String anemiaScreeningsTable = 'anemia_screenings';
+  static const String cameraPpgLogsTable = 'camera_ppg_logs';
+  static const String dopplerNstStripsTable = 'doppler_nst_strips';
+  static const String kickContractionLogsTable = 'kick_contraction_logs';
+  static const String pphShockAssessmentsTable = 'pph_shock_assessments';
+  static const String cufflessPttLogsTable = 'cuffless_ptt_logs';
+  static const String bloodLossLogsTable = 'blood_loss_logs';
+  static const String postnatalVisionScreeningsTable =
+      'postnatal_vision_screenings';
+  static const String ambulanceDispatchesTable = 'ambulance_dispatches';
+  static const String facilityReadinessTable = 'facility_readiness';
+  static const String metabolicGlycemicLogsTable = 'metabolic_glycemic_logs';
+  static const String ashaFieldVisitsTable = 'asha_field_visits';
+  static const String clinicalReferralPacketsTable =
+      'clinical_referral_packets';
 
   // --- Supabase Storage Buckets ---
   static const String patientDocumentsBucket = 'patient_documents';

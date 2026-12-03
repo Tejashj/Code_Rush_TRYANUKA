@@ -62,11 +62,21 @@ void main() {
     await tester.tap(find.text('Acknowledge P0'));
     await tester.pump(const Duration(milliseconds: 200));
 
-    // 2. Navigate to Cohort Registry
+    // 2. Navigate to Cohort Registry & ASHA Field Ops tab
     await tester.tap(find.text('Cohort Registry'));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('MOTHER'), findsOneWidget);
     expect(find.text('Thirthahalli PHC'), findsWidgets);
+
+    await tester.tap(find.text('ASHA Field Ops & Sync Telemetry'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(
+      find.text('Live ASHA Household Visits & Delay-Tolerant Sync Telemetry'),
+      findsOneWidget,
+    );
+    expect(find.text('MedMesh Multi-Hop'), findsWidgets);
 
     // 3. Navigate to Patient Inspector
     await tester.tap(find.text('Patient Inspector'));
@@ -89,7 +99,47 @@ void main() {
     );
     expect(find.text('EPDS Postnatal Mental Health Trend'), findsOneWidget);
     expect(
-      find.text('Subjective Preeclampsia & Neuro-Visual Check-ins'),
+      find.text('Malnad Monsoon & Terrain Ambulance Dispatch'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Generate Official RCH Referral Handover Slip'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('PPH Compensatory Reserve Early-Warning Console'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Quantitative Blood-Loss (mL) PPH Audit'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Postnatal Neonatal Jaundice & C-Section Incision Triage'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Beat-to-Beat PTT & Arterial Stiffness Chart'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Remote 20-Min NST Strip & Fetal Variability Viewer'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Fetal Kick Velocity & Contraction Monitor'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Remote Camera-PPG Waveform & Vitals Inspector'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Anemia Screening & Iron-Sucrose Referral Status'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Gestational Diabetes (GDM) & Thyroid Metabolic Console'),
       findsOneWidget,
     );
     expect(
@@ -97,7 +147,36 @@ void main() {
       findsOneWidget,
     );
 
-    // 4. Navigate to MedMesh Gateway
+    // 4. Navigate to Anemia Queue
+    await tester.tap(find.text('Anemia Queue'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Hb 6.4 g/dL'), findsOneWidget);
+    expect(
+      find.text('Approve IV Iron Sucrose / Blood-Bank Slot'),
+      findsWidgets,
+    );
+
+    // 5. Navigate to Referral & Fleet
+    await tester.tap(find.text('Referral & Fleet'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(
+      find.text(
+        'Malnad PHC / CHC-FRU / Tertiary Bed, NICU, O-Neg Blood & MgSO4 Readiness Matrix',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('McGann District Tertiary Hospital & NICU'), findsWidgets);
+
+    // 6. Navigate to RCH Audit
+    await tester.tap(find.text('RCH Audit'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(
+      find.text('High-Risk Cohort Stratification Across Malnad'),
+      findsOneWidget,
+    );
+    expect(find.text('Export NHM Monthly Line-List CSV'), findsOneWidget);
+
+    // 7. Navigate to MedMesh Gateway
     await tester.tap(find.text('MedMesh Gateway'));
     await tester.pump(const Duration(milliseconds: 400));
     expect(

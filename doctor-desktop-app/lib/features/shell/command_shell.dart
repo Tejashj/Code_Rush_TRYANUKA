@@ -5,9 +5,13 @@ import '../../core/providers/service_providers.dart';
 import '../../core/services/firebase_desktop_bridge.dart';
 import '../../core/services/supabase_desktop_service.dart';
 import '../../core/theme/clinical_theme.dart';
+import '../anemia_queue/providers/anemia_providers.dart';
+import '../anemia_queue/widgets/anemia_cohort_queue_panel.dart';
 import '../cohort/screens/cohort_registry_view.dart';
+import '../district_analytics/screens/district_rch_analytics_view.dart';
 import '../gateway/screens/medmesh_gateway_view.dart';
 import '../inspector/screens/patient_inspector_view.dart';
+import '../referral_dispatch/screens/referral_dispatch_view.dart';
 import '../triage/providers/triage_providers.dart';
 import '../triage/screens/triage_queue_view.dart';
 import '../triage/widgets/sos_alarm_banner.dart';
@@ -26,6 +30,9 @@ class _CommandShellState extends ConsumerState<CommandShell> {
     'Triage Queue • P0 / P1 / P2 Live Alerts',
     'Patient & ASHA Cohort Registry',
     'Patient Deep-Dive Inspector',
+    'Anemia & Iron-Sucrose Referral Queue',
+    'Malnad Monsoon & Terrain Referral Dispatch',
+    'District RCH / NHM Maternal Audit Analytics',
     'MedMesh PHC Gateway Status',
   ];
 
@@ -33,6 +40,9 @@ class _CommandShellState extends ConsumerState<CommandShell> {
   Widget build(BuildContext context) {
     final activeIndex = ref.watch(activeNavigationIndexProvider);
     final stats = ref.watch(triageStatsProvider);
+    final anemiaReferrals = (ref.watch(anemiaQueueProvider).valueOrNull ?? const [])
+        .where((e) => e.screening.needsIronSucroseReferral && !e.ironSucroseApproved)
+        .length;
     final alerts = ref.watch(triageAlertsProvider).valueOrNull ?? const [];
     final muted = ref.watch(alarmMutedProvider);
     final syncMode =
@@ -144,6 +154,31 @@ class _CommandShellState extends ConsumerState<CommandShell> {
                 selectedIcon: Icon(Icons.biotech_rounded),
                 label: Text('Patient Inspector'),
               ),
+              NavigationRailDestination(
+                icon: Badge(
+                  isLabelVisible: anemiaReferrals > 0,
+                  label: Text('$anemiaReferrals'),
+                  backgroundColor: ClinicalTheme.p0Red,
+                  child: const Icon(Icons.bloodtype_outlined),
+                ),
+                selectedIcon: Badge(
+                  isLabelVisible: anemiaReferrals > 0,
+                  label: Text('$anemiaReferrals'),
+                  backgroundColor: ClinicalTheme.p0Red,
+                  child: const Icon(Icons.bloodtype_rounded),
+                ),
+                label: const Text('Anemia Queue'),
+              ),
+              const NavigationRailDestination(
+                icon: Icon(Icons.local_shipping_outlined),
+                selectedIcon: Icon(Icons.local_shipping_rounded),
+                label: Text('Referral & Fleet'),
+              ),
+              const NavigationRailDestination(
+                icon: Icon(Icons.assessment_outlined),
+                selectedIcon: Icon(Icons.assessment_rounded),
+                label: Text('RCH Audit'),
+              ),
               const NavigationRailDestination(
                 icon: Icon(Icons.hub_outlined),
                 selectedIcon: Icon(Icons.hub_rounded),
@@ -191,6 +226,9 @@ class _CommandShellState extends ConsumerState<CommandShell> {
                       TriageQueueView(),
                       CohortRegistryView(),
                       PatientInspectorView(),
+                      AnemiaCohortQueuePanel(),
+                      ReferralDispatchView(),
+                      DistrictRchAnalyticsView(),
                       MedMeshGatewayView(),
                     ],
                   ),

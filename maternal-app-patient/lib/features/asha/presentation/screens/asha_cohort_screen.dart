@@ -1,6 +1,8 @@
 import 'package:chiguru_app_interface/core/constants/app_colors.dart';
 import 'package:chiguru_app_interface/core/services/asha_cohort_service.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
+import 'package:chiguru_app_interface/features/anemia_screener/presentation/screens/anemia_screener_screen.dart';
+import 'package:chiguru_app_interface/features/postnatal_vision/presentation/screens/postnatal_vision_screener_screen.dart';
 import 'package:chiguru_app_interface/features/shell/presentation/screens/patient_shell_screen.dart';
 import 'package:chiguru_app_interface/features/voice_triage/presentation/widgets/voice_triage_sheet.dart';
 import 'package:chiguru_shared/chiguru_shared.dart';
@@ -76,6 +78,27 @@ class _AshaCohortScreenState extends State<AshaCohortScreen> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.bloodtype_outlined),
+            tooltip: 'Anemia Screener',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AnemiaScreenerScreen()),
+              );
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.child_care_rounded),
+            tooltip: 'Postnatal Vision Screener',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => const PostnatalVisionScreenerScreen()),
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
             tooltip: 'Sync Cohort',

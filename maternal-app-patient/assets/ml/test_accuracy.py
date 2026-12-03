@@ -1,14 +1,3 @@
-"""
-Rigorous Model Accuracy Evaluation Suite — v2.0
-================================================
-Tests the 12-feature autoencoder across:
-  1. Per-scenario breakdown (4 clinical emergency types)
-  2. Boundary / edge-case stress tests
-  3. Sensitivity analysis (threshold sweep)
-  4. Feature ablation (which vitals drive detection)
-  5. Noise robustness (simulated sensor error)
-  6. Summary grade report
-"""
 
 import numpy as np
 import json

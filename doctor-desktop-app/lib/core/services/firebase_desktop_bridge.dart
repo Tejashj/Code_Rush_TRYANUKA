@@ -331,6 +331,31 @@ class FirebaseDesktopBridge {
     }
   }
 
+  /// Publishes an urgent referral/ambulance dispatch event to `/live_alerts/{district}/{patientId}.json`.
+  Future<bool> publishLiveAlertToRtdb({
+    required String district,
+    required String patientId,
+    required Map<String, dynamic> payload,
+  }) async {
+    if (!EnvConfig.hasFirebaseRtdbConfig) {
+      return false;
+    }
+    final baseUrl = EnvConfig.firebaseRtdbUrl.replaceAll(RegExp(r'/+$'), '');
+    final path = ChiguruSchema.liveAlertPath(district: district, patientId: patientId);
+    final authQuery = EnvConfig.firebaseAuthToken.isNotEmpty
+        ? '?auth=${Uri.encodeQueryComponent(EnvConfig.firebaseAuthToken)}'
+        : '';
+    final uri = '$baseUrl/$path.json$authQuery';
+
+    try {
+      await _dio.put<dynamic>(uri, data: payload);
+      return true;
+    } catch (e) {
+      debugPrint('publishLiveAlertToRtdb error: $e');
+      return false;
+    }
+  }
+
   void _setState(BridgeConnectionState next) {
     _state = next;
     if (!_stateController.isClosed) {

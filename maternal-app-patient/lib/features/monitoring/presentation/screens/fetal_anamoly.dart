@@ -1,5 +1,6 @@
 import 'package:chiguru_app_interface/core/platform/list_reshape.dart';
 import 'package:chiguru_app_interface/core/platform/tflite_bridge.dart';
+import 'package:chiguru_app_interface/features/doppler_nst/presentation/screens/doppler_nst_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -178,7 +179,22 @@ class _ChiguruAnomalyAgentState extends State<ChiguruAnomalyAgent> {
               ),
             ),
 
-            const SizedBox(height: 30),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const DopplerNstScreen()),
+                );
+              },
+              icon: const Icon(Icons.graphic_eq_rounded, color: Colors.pink),
+              label: const Text("Open Acoustic Doppler 20-Min NST Strip"),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(double.infinity, 48),
+              ),
+            ),
+
+            const SizedBox(height: 20),
             _buildResultCard(),
           ],
         ),

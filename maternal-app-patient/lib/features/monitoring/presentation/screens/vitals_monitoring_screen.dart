@@ -7,6 +7,9 @@ import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
 import 'package:chiguru_app_interface/core/services/supabase_service.dart';
 import 'package:chiguru_app_interface/features/vitals_anomaly/ml_service.dart';
 import 'package:chiguru_app_interface/core/services/medmesh_integration_service.dart';
+import 'package:chiguru_app_interface/features/camera_ppg/presentation/screens/camera_ppg_screen.dart';
+import 'package:chiguru_app_interface/features/cuffless_ptt/presentation/screens/cuffless_ptt_screen.dart';
+import 'package:chiguru_app_interface/features/pph_shock/presentation/screens/pph_shock_monitor_screen.dart';
 import 'package:chiguru_shared/chiguru_shared.dart';
 
 
@@ -257,6 +260,46 @@ class _MultiSensorScreenState extends State<MultiSensorScreen> {
               onPressed: _isConnected ? _disconnect : _connectToEsp32,
               icon: Icon(_isConnected ? Icons.wifi_off : Icons.wifi),
               label: Text(_isConnected ? "Disconnect" : "Connect via Wi-Fi"),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const CameraPpgScreen()),
+                );
+              },
+              icon: const Icon(Icons.camera_alt_outlined, color: Colors.redAccent),
+              label: const Text('No ESP32? Scan with Phone Camera'),
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              alignment: WrapAlignment.center,
+              children: [
+                ActionChip(
+                  avatar: const Icon(Icons.monitor_heart_outlined, size: 16),
+                  label: const Text('Cuffless PTT BP'),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const CufflessPttScreen()),
+                    );
+                  },
+                ),
+                ActionChip(
+                  avatar: const Icon(Icons.emergency_outlined,
+                      size: 16, color: Colors.red),
+                  label: const Text('Pre-Crash PPH Shock'),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const PphShockMonitorScreen()),
+                    );
+                  },
+                ),
+              ],
             ),
             const SizedBox(height: 8),
             Padding(

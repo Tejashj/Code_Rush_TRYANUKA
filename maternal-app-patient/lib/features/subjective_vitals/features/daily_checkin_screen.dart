@@ -3,6 +3,7 @@ import 'package:chiguru_app_interface/core/services/firebase_sync_service.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
 import 'package:chiguru_app_interface/core/services/supabase_service.dart';
 import 'package:chiguru_app_interface/features/asha/presentation/widgets/asha_cohort_banner.dart';
+import 'package:chiguru_app_interface/features/kick_contraction/presentation/screens/kick_contraction_screen.dart';
 import 'package:chiguru_app_interface/features/voice_triage/presentation/widgets/voice_triage_sheet.dart';
 import 'package:chiguru_shared/chiguru_shared.dart';
 import 'package:flutter/material.dart';
@@ -254,6 +255,22 @@ class _DailyCheckinScreenState extends ConsumerState<DailyCheckinScreen> {
                     },
                   ),
                 ).animate().fadeIn(duration: 500.ms, delay: 200.ms).slideY(begin: 0.1, end: 0, curve: Curves.easeOutQuad),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const KickContractionScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.sensors_rounded, color: Colors.cyanAccent),
+                  label: const Text(
+                    'Auto-Detect Kicks & Contractions (Accelerometer TCN)',
+                    style: TextStyle(color: Colors.white),
+                  ),
+                ),
                 
                 const SizedBox(height: 24),
 

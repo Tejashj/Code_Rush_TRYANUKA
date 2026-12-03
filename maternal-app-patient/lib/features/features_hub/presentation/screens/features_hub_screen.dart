@@ -18,6 +18,14 @@ import 'package:chiguru_app_interface/features/aura/screens/main_shell.dart' as 
 import 'package:chiguru_app_interface/features/food_nutrition/presentation/screens/plate_scanner_screen.dart' as food_scanner;
 import 'package:chiguru_app_interface/features/food_nutrition/presentation/state/food_tracker_notifier.dart';
 import 'package:chiguru_app_interface/features/medmesh/patient_app/presentation/screens/home_screen.dart' as medmesh_app;
+import 'package:chiguru_app_interface/features/anemia_screener/presentation/screens/anemia_screener_screen.dart';
+import 'package:chiguru_app_interface/features/camera_ppg/presentation/screens/camera_ppg_screen.dart';
+import 'package:chiguru_app_interface/features/doppler_nst/presentation/screens/doppler_nst_screen.dart';
+import 'package:chiguru_app_interface/features/kick_contraction/presentation/screens/kick_contraction_screen.dart';
+import 'package:chiguru_app_interface/features/cuffless_ptt/presentation/screens/cuffless_ptt_screen.dart';
+import 'package:chiguru_app_interface/features/pph_shock/presentation/screens/pph_shock_monitor_screen.dart';
+import 'package:chiguru_app_interface/features/blood_loss_screener/presentation/screens/blood_loss_screener_screen.dart';
+import 'package:chiguru_app_interface/features/postnatal_vision/presentation/screens/postnatal_vision_screener_screen.dart';
 
 class FeaturesHubScreen extends StatelessWidget {
   const FeaturesHubScreen({super.key});
@@ -197,6 +205,127 @@ class FeaturesHubScreen extends StatelessWidget {
                                   .logPlateNutrients(nutrients);
                             },
                           ),
+                        ),
+                      );
+                    },
+                  ),
+                  _FeatureTile(
+                    title: 'Anemia CV',
+                    subtitle: 'Eye / Nail Hb',
+                    icon: Icons.bloodtype_outlined,
+                    color: Colors.redAccent,
+                    delay: 650,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const AnemiaScreenerScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  _FeatureTile(
+                    title: 'Camera PPG',
+                    subtitle: 'Phone Vitals',
+                    icon: Icons.favorite_border_rounded,
+                    color: Colors.pink.shade400,
+                    delay: 680,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const CameraPpgScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  _FeatureTile(
+                    title: 'Doppler NST',
+                    subtitle: 'Fetal Strip',
+                    icon: Icons.graphic_eq_rounded,
+                    color: Colors.pinkAccent,
+                    delay: 700,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const DopplerNstScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  _FeatureTile(
+                    title: 'Kick & Labor',
+                    subtitle: 'TCN Monitor',
+                    icon: Icons.child_friendly_rounded,
+                    color: Colors.deepPurple,
+                    delay: 720,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const KickContractionScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  _FeatureTile(
+                    title: 'Cuffless PTT',
+                    subtitle: 'ECG+PPG BP',
+                    icon: Icons.timeline_rounded,
+                    color: Colors.blueAccent,
+                    delay: 740,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const CufflessPttScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  _FeatureTile(
+                    title: 'PPH Shock',
+                    subtitle: 'Reserve Monitor',
+                    icon: Icons.emergency_share_rounded,
+                    color: Colors.red.shade700,
+                    delay: 760,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const PphShockMonitorScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  _FeatureTile(
+                    title: 'Blood Loss',
+                    subtitle: 'Pad mL CV',
+                    icon: Icons.opacity_rounded,
+                    color: Colors.pinkAccent,
+                    delay: 780,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const BloodLossScreenerScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  _FeatureTile(
+                    title: 'Postnatal CV',
+                    subtitle: 'Jaundice / Scar',
+                    icon: Icons.child_care_rounded,
+                    color: Colors.amber.shade700,
+                    delay: 800,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              const PostnatalVisionScreenerScreen(),
                         ),
                       );
                     },

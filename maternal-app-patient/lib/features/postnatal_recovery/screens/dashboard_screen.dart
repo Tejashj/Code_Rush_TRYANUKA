@@ -4,6 +4,9 @@ import 'package:chiguru_app_interface/features/postnatal_recovery/providers/prov
 import 'tracking_screen.dart';
 import 'resources_screen.dart';
 import 'package:chiguru_app_interface/core/theme/app_theme.dart';
+import 'package:chiguru_app_interface/features/blood_loss_screener/presentation/screens/blood_loss_screener_screen.dart';
+import 'package:chiguru_app_interface/features/postnatal_vision/presentation/screens/postnatal_vision_screener_screen.dart';
+import 'package:chiguru_app_interface/features/pph_shock/presentation/screens/pph_shock_monitor_screen.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -29,6 +32,44 @@ class DashboardScreen extends ConsumerWidget {
             expandedHeight: 120,
             floating: false,
             pinned: true,
+            actions: [
+              IconButton(
+                tooltip: 'Pad Blood-Loss Screener',
+                icon: const Icon(Icons.opacity_rounded, color: Colors.pinkAccent),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const BloodLossScreenerScreen(),
+                    ),
+                  );
+                },
+              ),
+              IconButton(
+                tooltip: 'Jaundice & Incision Vision',
+                icon: const Icon(Icons.child_care_rounded, color: Colors.amber),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const PostnatalVisionScreenerScreen(),
+                    ),
+                  );
+                },
+              ),
+              IconButton(
+                tooltip: 'Pre-Crash PPH Shock Monitor',
+                icon: const Icon(Icons.emergency_outlined, color: Colors.redAccent),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const PphShockMonitorScreen(),
+                    ),
+                  );
+                },
+              ),
+            ],
             flexibleSpace: FlexibleSpaceBar(
               title: Text(
                 'Postnatal Recovery',

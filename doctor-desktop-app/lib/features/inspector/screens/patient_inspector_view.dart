@@ -2,10 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/service_providers.dart';
 import '../../../core/theme/clinical_theme.dart';
+import '../../anemia_queue/widgets/anemia_cohort_queue_panel.dart';
 import '../../cohort/providers/cohort_providers.dart';
 import '../../digital_twin_inspector/providers/digital_twin_providers.dart';
 import '../../digital_twin_inspector/widgets/digital_twin_trajectory_panel.dart';
 import '../../digital_twin_inspector/widgets/vernacular_voice_triage_feed.dart';
+import '../../kick_contraction_monitor/widgets/kick_contraction_monitor_panel.dart';
+import '../../metabolic_console/widgets/metabolic_glycemic_panel.dart';
+import '../../nst_viewer/widgets/remote_nst_strip_panel.dart';
+import '../../postnatal_audit/widgets/blood_loss_audit_panel.dart';
+import '../../postnatal_audit/widgets/postnatal_vision_triage_panel.dart';
+import '../../ppg_inspector/widgets/camera_ppg_inspector_panel.dart';
+import '../../pph_console/widgets/pph_compensatory_console_card.dart';
+import '../../ptt_inspector/widgets/cuffless_ptt_trend_panel.dart';
+import '../../referral_dispatch/widgets/patient_referral_dispatch_card.dart';
+import '../../referral_dispatch/widgets/referral_handover_dialog.dart';
 import '../../sbar_triage/widgets/sbar_triage_brief_card.dart';
 import '../providers/inspector_providers.dart';
 import '../widgets/epds_trend_chart.dart';
@@ -236,9 +247,19 @@ class PatientInspectorView extends ConsumerWidget {
                             icon: const Icon(Icons.send_to_mobile_rounded, size: 16),
                             label: const Text('Dispatch FCM Care Note'),
                           ),
+                          OutlinedButton.icon(
+                            onPressed: () => showReferralHandoverSlipDialog(
+                              context: context,
+                              ref: ref,
+                            ),
+                            icon: const Icon(Icons.assignment_outlined, size: 16),
+                            label: const Text('RCH Referral Slip'),
+                          ),
                         ],
                       ),
                     ),
+                    const SizedBox(height: 16),
+                    const PatientReferralDispatchCard(),
                     const SizedBox(height: 16),
                     // Phase 1: Guardrailed SBAR Clinical Triage Brief & Digital Twin Inspector
                     twinAsync.when(
@@ -292,6 +313,26 @@ class PatientInspectorView extends ConsumerWidget {
                     ),
                     const SizedBox(height: 16),
                     SubjectivePreeclampsiaCard(checkins: bundle.subjectiveCheckins),
+                    const SizedBox(height: 16),
+                    PphCompensatoryConsoleCard(bundle: bundle),
+                    const SizedBox(height: 16),
+                    BloodLossAuditPanel(bundle: bundle),
+                    const SizedBox(height: 16),
+                    PostnatalVisionTriagePanel(bundle: bundle),
+                    const SizedBox(height: 16),
+                    const CufflessPttTrendPanel(),
+                    const SizedBox(height: 16),
+                    RemoteNstStripPanel(bundle: bundle),
+                    const SizedBox(height: 16),
+                    KickContractionMonitorPanel(bundle: bundle),
+                    const SizedBox(height: 16),
+                    CameraPpgInspectorPanel(
+                      gestationalWeek: summary.gestationalWeek.toDouble(),
+                    ),
+                    const SizedBox(height: 16),
+                    const AnemiaCohortQueuePanel(patientScoped: true),
+                    const SizedBox(height: 16),
+                    MetabolicGlycemicPanel(bundle: bundle),
                     const SizedBox(height: 16),
                     PrescriptionSafetyCard(prescriptions: bundle.prescriptions),
                   ],

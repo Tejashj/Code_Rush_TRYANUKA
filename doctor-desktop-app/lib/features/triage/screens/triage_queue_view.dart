@@ -1,8 +1,12 @@
 import 'package:chiguru_shared/chiguru_shared.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/extensions/chiguru_shared_extensions.dart';
 import '../../../core/providers/service_providers.dart';
 import '../../../core/theme/clinical_theme.dart';
+import '../../kick_contraction_monitor/providers/kick_contraction_providers.dart';
+import '../../postnatal_audit/providers/postnatal_audit_providers.dart';
+import '../../pph_console/providers/pph_providers.dart';
 import '../providers/triage_providers.dart';
 import '../widgets/phc_stats_panel.dart';
 import '../widgets/triage_alert_card.dart';
@@ -16,6 +20,9 @@ class TriageQueueView extends ConsumerWidget {
     final doctors = ref.watch(doctorsRosterProvider).valueOrNull ?? const [];
     final selectedSeverity = ref.watch(triageSeverityFilterProvider);
     final showAck = ref.watch(triageShowAcknowledgedProvider);
+    final fetalLaborFlags = ref.watch(fetalLaborTriageAlertsProvider);
+    final urgentPph = ref.watch(urgentPphAssessmentsProvider);
+    final bloodLossAlerts = ref.watch(bloodLossTriageAlertsProvider);
 
     return Row(
       children: [
@@ -33,6 +40,167 @@ class TriageQueueView extends ConsumerWidget {
                 onSimulateP0: () =>
                     ref.read(triageAlertsProvider.notifier).simulateIncomingP0Alert(),
               ),
+              if (urgentPph.isNotEmpty)
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: ClinicalTheme.p0Red.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: ClinicalTheme.p0Red.withValues(alpha: 0.55),
+                    ),
+                  ),
+                  child: Wrap(
+                    spacing: 10,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.bloodtype_rounded,
+                        color: ClinicalTheme.p0Red,
+                        size: 18,
+                      ),
+                      const Text(
+                        'P0 PPH Compensatory Reserve Warning:',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
+                          color: ClinicalTheme.p0Red,
+                        ),
+                      ),
+                      ...urgentPph.map((a) {
+                        return ActionChip(
+                          backgroundColor: ClinicalTheme.p0Red.withValues(alpha: 0.18),
+                          side: BorderSide(
+                            color: ClinicalTheme.p0Red.withValues(alpha: 0.5),
+                          ),
+                          label: Text(
+                            '${a.patientId} • CRI ${a.compensatoryReserveScore.round()}/100 • SI ${a.shockIndex.toStringAsFixed(2)} (~${a.estimatedMinutesToDecompensation}m)',
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                          onPressed: () {
+                            ref.read(selectedPatientIdProvider.notifier).state =
+                                a.patientId;
+                            ref.read(activeNavigationIndexProvider.notifier).state = 2;
+                          },
+                        );
+                      }),
+                    ],
+                  ),
+                ),
+              if (bloodLossAlerts.isNotEmpty)
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: ClinicalTheme.p0Red.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: ClinicalTheme.p0Red.withValues(alpha: 0.45),
+                    ),
+                  ),
+                  child: Wrap(
+                    spacing: 10,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.water_drop_rounded,
+                        color: ClinicalTheme.p0Red,
+                        size: 18,
+                      ),
+                      const Text(
+                        'Quantitative Blood-Loss >= 500 mL:',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
+                          color: ClinicalTheme.p0Red,
+                        ),
+                      ),
+                      ...bloodLossAlerts.map((log) {
+                        return ActionChip(
+                          backgroundColor: ClinicalTheme.p0Red.withValues(alpha: 0.18),
+                          side: BorderSide(
+                            color: ClinicalTheme.p0Red.withValues(alpha: 0.45),
+                          ),
+                          label: Text(
+                            '${log.patientId} • ${log.cumulative24hMl.round()} mL (${log.lochiaStage.displayLabel})',
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                          onPressed: () {
+                            ref.read(selectedPatientIdProvider.notifier).state =
+                                log.patientId;
+                            ref.read(activeNavigationIndexProvider.notifier).state = 2;
+                          },
+                        );
+                      }),
+                    ],
+                  ),
+                ),
+              if (fetalLaborFlags.isNotEmpty)
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: ClinicalTheme.p1Amber.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: ClinicalTheme.p1Amber.withValues(alpha: 0.45),
+                    ),
+                  ),
+                  child: Wrap(
+                    spacing: 10,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.child_friendly_rounded,
+                        color: ClinicalTheme.p1Amber,
+                        size: 18,
+                      ),
+                      const Text(
+                        'Fetal & Labor Flags:',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
+                          color: ClinicalTheme.p1Amber,
+                        ),
+                      ),
+                      ...fetalLaborFlags.map((flag) {
+                        final label =
+                            flag.laborStageInference == LaborStageInference.activeLabor
+                                ? '${flag.patientId} • ACTIVE LABOR (${(flag.avgContractionIntervalSec / 60).toStringAsFixed(1)}m)'
+                                : '${flag.patientId} • REDUCED KICKS (${flag.kicksPerHour.toStringAsFixed(1)}/hr)';
+                        return ActionChip(
+                          label: Text(
+                            label,
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          onPressed: () {
+                            ref.read(selectedPatientIdProvider.notifier).state =
+                                flag.patientId;
+                            ref.read(activeNavigationIndexProvider.notifier).state = 2;
+                          },
+                        );
+                      }),
+                    ],
+                  ),
+                ),
               Expanded(
                 child: filteredAsync.when(
                   loading: () => const Center(child: CircularProgressIndicator()),

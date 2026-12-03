@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import '../../../core/theme/clinical_theme.dart';
 import '../../digital_twin_inspector/providers/digital_twin_providers.dart';
 import '../../inspector/providers/inspector_providers.dart';
-import '../models/sbar_triage_brief.dart';
 import '../providers/sbar_providers.dart';
 
 class SbarTriageBriefCard extends ConsumerWidget {
