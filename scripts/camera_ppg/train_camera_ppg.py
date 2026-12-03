@@ -83,16 +83,17 @@ class CameraPpg1DCNN(nn.Module):
 OP_AVERAGE_POOL_2D = 1
 OP_CONV_2D = 3
 OP_FULLY_CONNECTED = 9
+OP_LOGISTIC = 14
 OP_RESHAPE = 22
 
 OPTS_CONV_2D = 1
 OPTS_POOL_2D = 5
 OPTS_FULLY_CONNECTED = 8
+OPTS_NONE = 0
 OPTS_RESHAPE = 16
 
 ACT_NONE = 0
 ACT_RELU = 1
-ACT_SIGMOID = 3  # LOGISTIC
 PADDING_SAME = 0
 PADDING_VALID = 1
 TENSOR_FLOAT32 = 0
@@ -141,19 +142,19 @@ def _export_ppg_tflite(model: CameraPpg1DCNN) -> bytes:
     def conv_opts(stride_w: int) -> int:
         builder.StartObject(4)
         builder.PrependInt8Slot(0, PADDING_SAME, 0)
-        builder.PrependInt32Slot(1, stride_w, 1)
+        builder.PrependInt32Slot(1, stride_w, 0)
+        builder.PrependInt32Slot(2, 1, 0)
         builder.PrependInt32Slot(2, 1, 1)
         builder.PrependInt8Slot(3, ACT_RELU, 0)
         return builder.EndObject()
 
     def pool_opts(kw: int) -> int:
         builder.StartObject(6)
-        builder.PrependInt8Slot(0, PADDING_VALID, 0)
-        builder.PrependInt32Slot(1, kw, 1)
-        builder.PrependInt32Slot(2, 1, 1)
-        builder.PrependInt32Slot(3, kw, 1)
-        builder.PrependInt32Slot(4, 1, 1)
-        builder.PrependInt8Slot(5, ACT_NONE, 0)
+        builder.PrependInt8Slot(0, 0, 0)    # padding = SAME(0)
+        builder.PrependInt32Slot(1, kw, 0)  # stride_w = kw
+        builder.PrependInt32Slot(2, 1, 0)   # stride_h = 1
+        builder.PrependInt32Slot(3, kw, 0)  # filter_width = kw
+        builder.PrependInt32Slot(4, 1, 0)   # filter_height = 1
         return builder.EndObject()
 
     def reshape_opts(new_shape: list[int]) -> int:
@@ -217,6 +218,7 @@ def _export_ppg_tflite(model: CameraPpg1DCNN) -> bytes:
         ([1, 32], TENSOR_FLOAT32, 0, "flat_features"),
         ([5, 32], TENSOR_FLOAT32, fc_w, "fc_w"),
         ([5], TENSOR_FLOAT32, fc_b, "fc_b"),
+        ([1, 5], TENSOR_FLOAT32, 0, "fc_logits"),
         ([1, 5], TENSOR_FLOAT32, 0, "vitals_out"),
     ]
     tensor_offs = [make_tensor(s, t, b, n) for s, t, b, n in tensors]
@@ -226,6 +228,7 @@ def _export_ppg_tflite(model: CameraPpg1DCNN) -> bytes:
         make_opcode(OP_AVERAGE_POOL_2D),
         make_opcode(OP_RESHAPE),
         make_opcode(OP_FULLY_CONNECTED),
+        make_opcode(OP_LOGISTIC),
     ]
 
     op_offs = [
@@ -234,12 +237,13 @@ def _export_ppg_tflite(model: CameraPpg1DCNN) -> bytes:
         make_op(0, [6, 7, 8], [9], OPTS_CONV_2D, conv_opts(2)),
         make_op(1, [9], [10], OPTS_POOL_2D, pool_opts(25)),
         make_op(2, [10, 11], [12], OPTS_RESHAPE, reshape_opts([1, 32])),
-        make_op(3, [12, 13, 14], [15], OPTS_FULLY_CONNECTED, fc_opts(ACT_SIGMOID)),
+        make_op(3, [12, 13, 14], [15], OPTS_FULLY_CONNECTED, fc_opts(ACT_NONE)),
+        make_op(4, [15], [16], OPTS_NONE, 0),
     ]
 
     tv = uoff_vec(tensor_offs)
     sgi = i32_vec([0])
-    sgo = i32_vec([15])
+    sgo = i32_vec([16])
     ov = uoff_vec(op_offs)
     sgn = builder.CreateString("camera_ppg_1dcnn")
 

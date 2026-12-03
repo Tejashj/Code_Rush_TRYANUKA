@@ -140,19 +140,19 @@ def _export_tflite(model: KickContractionTCN) -> bytes:
     def conv_opts(stride_w: int) -> int:
         builder.StartObject(4)
         builder.PrependInt8Slot(0, PADDING_SAME, 0)
-        builder.PrependInt32Slot(1, stride_w, 1)
+        builder.PrependInt32Slot(1, stride_w, 0)
+        builder.PrependInt32Slot(2, 1, 0)
         builder.PrependInt32Slot(2, 1, 1)
         builder.PrependInt8Slot(3, ACT_RELU, 0)
         return builder.EndObject()
 
     def pool_opts(kw: int) -> int:
         builder.StartObject(6)
-        builder.PrependInt8Slot(0, PADDING_VALID, 0)
-        builder.PrependInt32Slot(1, kw, 1)
-        builder.PrependInt32Slot(2, 1, 1)
-        builder.PrependInt32Slot(3, kw, 1)
-        builder.PrependInt32Slot(4, 1, 1)
-        builder.PrependInt8Slot(5, ACT_NONE, 0)
+        builder.PrependInt8Slot(0, 0, 0)    # padding = SAME(0)
+        builder.PrependInt32Slot(1, kw, 0)  # stride_w = kw
+        builder.PrependInt32Slot(2, 1, 0)   # stride_h = 1
+        builder.PrependInt32Slot(3, kw, 0)  # filter_width = kw
+        builder.PrependInt32Slot(4, 1, 0)   # filter_height = 1
         return builder.EndObject()
 
     def reshape_opts(new_shape: list[int]) -> int:

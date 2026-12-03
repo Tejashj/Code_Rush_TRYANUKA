@@ -1,5 +1,5 @@
 {
   "val_reserve_mae_pct": 6.689,
   "val_tier_accuracy_pct": 100.0,
-  "tflite_bytes": 30128
+  "tflite_bytes": 30148
 }

@@ -24,44 +24,65 @@ import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
 
 SEED = 304
-NUM_SAMPLES = 2400
+NUM_SAMPLES = 4000
 SEQ_LEN = 1000  # 10s @ 100 Hz
 
 
-def generate_doppler_envelopes(n_samples: int = NUM_SAMPLES, seed: int = SEED):
+def generate_doppler_envelopes(n_samples: int = 4000, seed: int = SEED):
+    """
+    Synthesizes physiologically coupled 100 Hz Doppler acoustic envelopes (10s = 1000 samples):
+    - True beat-to-beat Short-Term Variability (STV in ms) modulating instantaneous cardiac cycle periods
+    - Class 0 (Reactive): Normal baseline (120-155 bpm), rich STV (8-18 ms), +15 to +24 bpm acceleration
+    - Class 1 (Non-Reactive): Flat/minimal STV (1.5-4.2 ms) sinusoidal/blunted baseline
+    - Class 2 (Decel Alert): Late deceleration trough (-22 to -38 bpm) or fetal bradycardia (<110 bpm)
+    - Mixed with maternal iliac artery whoosh (65-90 bpm) and probe motion artifacts
+    """
     rng = np.random.default_rng(seed)
     t = np.linspace(0.0, 10.0, SEQ_LEN, endpoint=False, dtype=np.float32)
     envelopes = np.zeros((n_samples, 1, 1, SEQ_LEN), dtype=np.float32)
-    y_reg = np.zeros((n_samples, 2), dtype=np.float32)  # [fhr_norm, stv_norm]
-    y_cls = np.zeros((n_samples,), dtype=np.int64)      # 0=reactive, 1=non_reactive, 2=decel_alert
+    y_reg = np.zeros((n_samples, 2), dtype=np.float32)
+    y_cls = np.zeros((n_samples,), dtype=np.int64)
 
     for i in range(n_samples):
         cls = i % 3
-        if cls == 0:  # Reactive
+        center = float(rng.uniform(3.8, 6.2))
+        if cls == 0:    # Reactive NST
             base_fhr = float(rng.uniform(122.0, 154.0))
-            stv_ms = float(rng.uniform(8.0, 18.0))
-            fhr_mod = 16.0 * np.exp(-((t - 5.0) ** 2) / 2.2)  # +16 bpm accel
-        elif cls == 1:  # Non-reactive (flat variability)
-            base_fhr = float(rng.uniform(118.0, 152.0))
-            stv_ms = float(rng.uniform(1.8, 4.5))
-            fhr_mod = rng.normal(0.0, 0.8, size=SEQ_LEN)
-        else:  # Deceleration alert / bradycardia
-            base_fhr = float(rng.uniform(96.0, 132.0))
-            stv_ms = float(rng.uniform(3.0, 7.5))
-            fhr_mod = -26.0 * np.exp(-((t - 5.5) ** 2) / 2.8)
+            stv_ms = float(rng.uniform(8.5, 18.0))
+            amp = float(rng.uniform(15.0, 24.0))
+            fhr_mod = amp * np.exp(-((t - center) ** 2) / 2.4)
+        elif cls == 1:  # Non-reactive (flat beat-to-beat variability)
+            base_fhr = float(rng.uniform(118.0, 150.0))
+            stv_ms = float(rng.uniform(1.5, 4.2))
+            fhr_mod = 1.5 * np.sin(2.0 * np.pi * 0.15 * t)
+        else:           # Deceleration alert / bradycardia
+            base_fhr = float(rng.uniform(95.0, 132.0))
+            stv_ms = float(rng.uniform(2.5, 6.5))
+            drop = float(rng.uniform(22.0, 38.0))
+            fhr_mod = -drop * np.exp(-((t - center) ** 2) / 2.6)
 
-        fetal_freq = np.clip(base_fhr + fhr_mod, 80.0, 190.0) / 60.0
+        # Beat-to-beat instantaneous FHR jitter proportional to true STV (ms)
+        stv_bpm_jitter = rng.normal(0.0, stv_ms * 0.42, size=SEQ_LEN)
+        # Smooth jitter slightly over ~0.35s cardiac beat window
+        kernel = np.ones(35, dtype=np.float32) / 35.0
+        stv_wave = np.convolve(stv_bpm_jitter, kernel, mode="same")
+
+        inst_fhr = np.clip(base_fhr + fhr_mod + stv_wave, 75.0, 195.0)
+        fetal_freq = inst_fhr / 60.0
         fetal_phase = 2.0 * np.pi * np.cumsum(fetal_freq) / 100.0
-        # Double-peak S1/S2 fetal valve click envelope
-        fetal_env = 0.75 * np.maximum(0.0, np.sin(fetal_phase)) ** 4 + 0.4 * np.maximum(
-            0.0, np.sin(fetal_phase + 0.55)
-        ) ** 4
 
-        # Maternal iliac artery whoosh (65-90 bpm)
+        # Sharp S1/S2 fetal cardiac valve click envelope
+        fetal_env = (
+            0.80 * np.maximum(0.0, np.sin(fetal_phase)) ** 6
+            + 0.42 * np.maximum(0.0, np.sin(fetal_phase + 0.58)) ** 6
+        )
+
+        # Maternal iliac artery low-frequency whoosh (65-90 bpm)
         mat_freq = float(rng.uniform(65.0, 90.0)) / 60.0
-        mat_whoosh = 0.42 * np.maximum(0.0, np.sin(2.0 * np.pi * mat_freq * t))
+        mat_gain = float(rng.uniform(0.25, 0.48))
+        mat_whoosh = mat_gain * np.maximum(0.0, np.sin(2.0 * np.pi * mat_freq * t)) ** 2
 
-        noise = rng.normal(0.0, 0.05, size=SEQ_LEN)
+        noise = rng.normal(0.0, 0.04, size=SEQ_LEN)
         sig = fetal_env + mat_whoosh + noise
         sig = (sig - sig.mean()) / (sig.std() + 1e-6)
 
@@ -149,19 +170,19 @@ def _export_tflite(model: DopplerNst1DCNN) -> bytes:
     def conv_opts(stride_w: int) -> int:
         builder.StartObject(4)
         builder.PrependInt8Slot(0, PADDING_SAME, 0)
-        builder.PrependInt32Slot(1, stride_w, 1)
+        builder.PrependInt32Slot(1, stride_w, 0)
+        builder.PrependInt32Slot(2, 1, 0)
         builder.PrependInt32Slot(2, 1, 1)
         builder.PrependInt8Slot(3, ACT_RELU, 0)
         return builder.EndObject()
 
     def pool_opts(kw: int) -> int:
         builder.StartObject(6)
-        builder.PrependInt8Slot(0, PADDING_VALID, 0)
-        builder.PrependInt32Slot(1, kw, 1)
-        builder.PrependInt32Slot(2, 1, 1)
-        builder.PrependInt32Slot(3, kw, 1)
-        builder.PrependInt32Slot(4, 1, 1)
-        builder.PrependInt8Slot(5, ACT_NONE, 0)
+        builder.PrependInt8Slot(0, 0, 0)    # padding = SAME(0)
+        builder.PrependInt32Slot(1, kw, 0)  # stride_w = kw
+        builder.PrependInt32Slot(2, 1, 0)   # stride_h = 1
+        builder.PrependInt32Slot(3, kw, 0)  # filter_width = kw
+        builder.PrependInt32Slot(4, 1, 0)   # filter_height = 1
         return builder.EndObject()
 
     def reshape_opts(new_shape: list[int]) -> int:
