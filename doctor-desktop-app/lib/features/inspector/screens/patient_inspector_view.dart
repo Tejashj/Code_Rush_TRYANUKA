@@ -3,6 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/service_providers.dart';
 import '../../../core/theme/clinical_theme.dart';
 import '../../cohort/providers/cohort_providers.dart';
+import '../../digital_twin_inspector/providers/digital_twin_providers.dart';
+import '../../digital_twin_inspector/widgets/digital_twin_trajectory_panel.dart';
+import '../../digital_twin_inspector/widgets/vernacular_voice_triage_feed.dart';
+import '../../sbar_triage/widgets/sbar_triage_brief_card.dart';
 import '../providers/inspector_providers.dart';
 import '../widgets/epds_trend_chart.dart';
 import '../widgets/prescription_safety_card.dart';
@@ -17,6 +21,7 @@ class PatientInspectorView extends ConsumerWidget {
     final cohortAsync = ref.watch(cohortRegistryProvider);
     final selectedId = ref.watch(selectedPatientIdProvider);
     final bundleAsync = ref.watch(selectedPatientClinicalBundleProvider);
+    final twinAsync = ref.watch(digitalTwinPatientDataProvider);
     final isWide = MediaQuery.sizeOf(context).width >= 960;
 
     return Row(
@@ -235,6 +240,28 @@ class PatientInspectorView extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 16),
+                    // Phase 1: Guardrailed SBAR Clinical Triage Brief & Digital Twin Inspector
+                    twinAsync.when(
+                      loading: () => const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 16),
+                        child: Center(child: CircularProgressIndicator()),
+                      ),
+                      error: (e, _) => Text('Digital Twin sync error: $e'),
+                      data: (twinData) => Column(
+                        children: [
+                          SbarTriageBriefCard(bundle: bundle, twinData: twinData),
+                          const SizedBox(height: 16),
+                          DigitalTwinTrajectoryPanel(
+                            forecast: twinData.forecast,
+                            latestVitals: twinData.latestVitals,
+                            hrAnomalies: twinData.hrAnomalies,
+                          ),
+                          const SizedBox(height: 16),
+                          VernacularVoiceTriageFeed(logs: twinData.voiceLogs),
+                          const SizedBox(height: 16),
+                        ],
+                      ),
+                    ),
                     // Split-pane charts row
                     LayoutBuilder(
                       builder: (context, constraints) {

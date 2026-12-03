@@ -1,0 +1,16 @@
+{
+  "dashboard": "Maternal Health Hub",
+  "vitals_anomaly": "Vitals Anomaly AI",
+  "medmesh_network": "MedMesh Network",
+  "subjective_vitals": "Subjective Vitals",
+  "aura_postnatal": "Aura Mental Health",
+  "postnatal_recovery": "Postnatal Recovery",
+  "food_nutrition": "Food & Nutrition",
+  "offline_ml": "Offline ML",
+  "offline_ble": "Offline BLE",
+  "daily_checkin": "Daily Check-in",
+  "epds_tracker": "EPDS Tracker",
+  "recovery_tracker": "Recovery Tracker",
+  "ai_diet": "AI Diet Scanner",
+  "welcome": "Welcome to Chiguru"
+}

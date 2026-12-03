@@ -1,0 +1,3 @@
+0 trash
+1 breech
+2 ideal

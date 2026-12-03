@@ -72,6 +72,18 @@ void main() {
     await tester.tap(find.text('Patient Inspector'));
     await tester.pump(const Duration(milliseconds: 400));
     expect(
+      find.text('Guardrailed SBAR Clinical Triage Brief'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('72-Hour Digital Twin Trajectory & Personal Baseline Drift'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Vernacular Voice Triage Feed (Kannada / Hindi / English)'),
+      findsOneWidget,
+    );
+    expect(
       find.text('Vitals Telemetry History (BP, Heart Rate & SpO₂)'),
       findsOneWidget,
     );

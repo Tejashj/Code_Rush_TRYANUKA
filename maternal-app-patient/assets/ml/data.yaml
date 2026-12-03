@@ -1,0 +1,10 @@
+path: C:\Users\tejas\.gemini\antigravity-ide\scratch\food_nutrition_tracker\datasets\food
+train: images/train
+val: images/val
+names:
+  0: Chapati
+  1: Lemon_Rice
+  2: Dal
+  3: Dosa
+  4: Idli
+  5: Generic_Food

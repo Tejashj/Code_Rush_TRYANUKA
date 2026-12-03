@@ -1,0 +1,16 @@
+{
+  "dashboard": "मातृ स्वास्थ्य हब",
+  "vitals_anomaly": "वाइटल्स एनोमली AI",
+  "medmesh_network": "मेडमेश नेटवर्क",
+  "subjective_vitals": "व्यक्तिपरक वाइटल्स",
+  "aura_postnatal": "ऑरा मानसिक स्वास्थ्य",
+  "postnatal_recovery": "प्रसवोत्तर रिकवरी",
+  "food_nutrition": "आहार एवं पोषण",
+  "offline_ml": "ऑफ़लाइन ML",
+  "offline_ble": "ऑफ़लाइन BLE",
+  "daily_checkin": "दैनिक जांच",
+  "epds_tracker": "EPDS ट्रैकर",
+  "recovery_tracker": "रिकवरी ट्रैकर",
+  "ai_diet": "AI आहार स्कैनर",
+  "welcome": "चिगुरु में आपका स्वागत है"
+}
