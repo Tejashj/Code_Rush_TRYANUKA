@@ -453,18 +453,19 @@ def build_seed_payloads(now: datetime) -> dict[str, tuple[str, list[dict[str, An
 
 
 def upsert_supabase_table(
-    *,
     supabase_url: str,
     service_key: str,
     table: str,
-    conflict_col: str,
-    rows: list[dict[str, Any]],
+    rows: list[dict],
+    conflict_col: str = "id",
 ) -> None:
     if not rows:
         return
-    base = supabase_url.rstrip("/")
-    endpoint = f"{base}/rest/v1/{table}?on_conflict={conflict_col}"
-    body = json.dumps(rows).encode("utf-8")
+    all_keys = list(dict.fromkeys(k for r in rows for k in r.keys()))
+    normalized = [{k: r.get(k, None) for k in all_keys} for r in rows]
+    body = json.dumps(normalized, default=str).encode("utf-8")
+    query = f"?on_conflict={urllib.parse.quote(conflict_col)}" if conflict_col else ""
+    endpoint = f"{supabase_url.rstrip('/')}/rest/v1/{table}{query}"
     req = urllib.request.Request(
         endpoint,
         data=body,
@@ -476,30 +477,51 @@ def upsert_supabase_table(
             "Prefer": "resolution=merge-duplicates,return=minimal",
         },
     )
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        if resp.status not in (200, 201, 204):
-            raise RuntimeError(f"Supabase upsert {table} failed with HTTP {resp.status}")
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            print(f"[OK] {table}: HTTP {resp.status} ({len(normalized)} rows)")
+    except urllib.error.HTTPError as exc:
+        err_body = exc.read().decode("utf-8", errors="replace")
+        print(f"[ERR] {table}: HTTP {exc.code} {err_body}")
+        raise
 
 
-def push_firebase_live_alert(
-    *,
-    firebase_url: str,
-    alert: dict[str, Any],
-) -> None:
-    base = firebase_url.rstrip("/")
-    district = str(alert.get("district", "malnad")).replace(" ", "_")
-    patient_id = str(alert.get("patient_id", "unknown"))
-    endpoint = f"{base}/live_alerts/{district}/{patient_id}.json"
-    body = json.dumps(alert).encode("utf-8")
+
+def push_firebase_live_alert(firebase_url: str, alert: dict) -> None:
+    project_id = os.getenv("FIREBASE_PROJECT_ID", "chiguru-b538b").strip() or "chiguru-b538b"
+    doc_id = str(alert.get("patient_id") or alert.get("id") or "live_alert")
+    endpoint = (
+        f"https://firestore.googleapis.com/v1/projects/{project_id}"
+        f"/databases/(default)/documents/live_alerts/{urllib.parse.quote(doc_id)}"
+    )
+
+    def _to_fs_val(v):
+        if v is None:
+            return {"nullValue": None}
+        if isinstance(v, bool):
+            return {"booleanValue": v}
+        if isinstance(v, int):
+            return {"integerValue": str(v)}
+        if isinstance(v, float):
+            return {"doubleValue": v}
+        return {"stringValue": str(v)}
+
+    fields = {str(k): _to_fs_val(v) for k, v in alert.items()}
+    body = json.dumps({"fields": fields}).encode("utf-8")
     req = urllib.request.Request(
         endpoint,
         data=body,
-        method="PUT",
+        method="PATCH",
         headers={"Content-Type": "application/json"},
     )
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        if resp.status not in (200, 201, 204):
-            raise RuntimeError(f"Firebase RTDB PUT failed with HTTP {resp.status}")
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            print(f"[OK] Firestore live_alerts/{doc_id}: HTTP {resp.status}")
+    except urllib.error.HTTPError as exc:
+        err_body = exc.read().decode("utf-8", errors="replace")
+        print(f"[ERR] Firestore live_alerts/{doc_id}: HTTP {exc.code} {err_body}")
+        raise
+
 
 
 def main() -> int:

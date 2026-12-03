@@ -5,3 +5,8 @@
 **/ephemeral/
 __pycache__/
 *.pyc
+
+# Firebase generated client options
+**/firebase_options.dart
+**/google-services.json
+**/GoogleService-Info.plist

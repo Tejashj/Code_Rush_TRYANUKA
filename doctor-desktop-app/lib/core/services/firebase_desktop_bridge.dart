@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:chiguru_shared/chiguru_shared.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dio/dio.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../config/env_config.dart';
@@ -46,112 +48,105 @@ class FirebaseDesktopBridge {
   final Dio _dio;
 
   BridgeConnectionState _state = BridgeConnectionState.disconnected;
-  StreamSubscription<String>? _sseSubscription;
-  Timer? _reconnectTimer;
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _firestoreAlertsSub;
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _firestoreTelemetrySub;
+  final FirebaseFirestore? _firestoreOverride;
   bool _disposed = false;
-  int _retryAttempt = 0;
 
   final _alertsController = StreamController<List<MedMeshEmergencyPacket>>.broadcast();
+  final _telemetryController = StreamController<List<Map<String, dynamic>>>.broadcast();
   final _stateController = StreamController<BridgeConnectionState>.broadcast();
   final _dispatchLogController = StreamController<FcmDispatchResult>.broadcast();
 
   final List<FcmDispatchResult> _recentDispatches = [];
 
-  FirebaseDesktopBridge({http.Client? httpClient, Dio? dio})
-      : _httpClient = httpClient ?? http.Client(),
-        _dio = dio ?? Dio();
+  FirebaseDesktopBridge({
+    http.Client? httpClient,
+    Dio? dio,
+    FirebaseFirestore? firestore,
+  })  : _httpClient = httpClient ?? http.Client(),
+        _dio = dio ?? Dio(),
+        _firestoreOverride = firestore;
+
+  FirebaseFirestore? get _firestore {
+    if (_firestoreOverride != null) return _firestoreOverride;
+    if (Firebase.apps.isEmpty) return null;
+    return FirebaseFirestore.instance;
+  }
 
   BridgeConnectionState get state => _state;
   Stream<List<MedMeshEmergencyPacket>> get liveAlertsStream => _alertsController.stream;
+  Stream<List<Map<String, dynamic>>> get esp32TelemetryStream => _telemetryController.stream;
   Stream<BridgeConnectionState> get stateStream => _stateController.stream;
   Stream<FcmDispatchResult> get dispatchLogStream => _dispatchLogController.stream;
   List<FcmDispatchResult> get recentDispatches => List.unmodifiable(_recentDispatches);
 
-  /// Starts listening to `/live_alerts.json` via Firebase RTDB Server-Sent Events.
+  /// Starts listening to Cloud Firestore `live_alerts` and `esp32_telemetry`
+  /// collections for sub-second P0 SOS alerts and wearable streams.
   Future<void> startListening() async {
     if (_disposed) return;
-    if (!EnvConfig.hasFirebaseRtdbConfig) {
+    final firestore = _firestore;
+    if (firestore == null) {
       _setState(BridgeConnectionState.simulatedDemo);
       return;
     }
 
-    await _connectSse();
-  }
-
-  Future<void> _connectSse() async {
-    if (_disposed) return;
     _setState(BridgeConnectionState.connecting);
-
-    final baseUrl = EnvConfig.firebaseRtdbUrl.replaceAll(RegExp(r'/+$'), '');
-    final authQuery = EnvConfig.firebaseAuthToken.isNotEmpty
-        ? '?auth=${Uri.encodeQueryComponent(EnvConfig.firebaseAuthToken)}'
-        : '';
-    final uri = Uri.parse('$baseUrl/${ChiguruSchema.liveAlertsRoot}.json$authQuery');
-
     try {
-      final request = http.Request('GET', uri)
-        ..headers['Accept'] = 'text/event-stream'
-        ..headers['Cache-Control'] = 'no-cache';
-
-      final response = await _httpClient.send(request);
-      if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw HttpExceptionWithStatus(response.statusCode, 'RTDB SSE status ${response.statusCode}');
-      }
-
-      _retryAttempt = 0;
-      _setState(BridgeConnectionState.streaming);
-
-      String currentEvent = 'message';
-      final dataBuffer = StringBuffer();
-
-      _sseSubscription?.cancel();
-      _sseSubscription = response.stream
-          .transform(utf8.decoder)
-          .transform(const LineSplitter())
+      await _firestoreAlertsSub?.cancel();
+      _firestoreAlertsSub = firestore
+          .collection('live_alerts')
+          .snapshots()
           .listen(
-        (line) {
-          if (line.isEmpty) {
-            if (dataBuffer.isNotEmpty) {
-              final packets = parseSsePayload(
-                eventName: currentEvent,
-                rawData: dataBuffer.toString().trim(),
-              );
-              if (packets.isNotEmpty && !_alertsController.isClosed) {
-                _alertsController.add(packets);
+        (snapshot) {
+          final packets = <MedMeshEmergencyPacket>[];
+          for (final doc in snapshot.docs) {
+            final data = Map<String, dynamic>.from(doc.data());
+            data['alert_id'] ??= doc.id;
+            if (_looksLikePacket(data)) {
+              try {
+                packets.add(MedMeshEmergencyPacket.fromJson(data));
+              } catch (e) {
+                debugPrint('Firestore live_alerts parse skipped (${doc.id}): $e');
               }
-              dataBuffer.clear();
             }
-            currentEvent = 'message';
-          } else if (line.startsWith('event:')) {
-            currentEvent = line.substring(6).trim();
-          } else if (line.startsWith('data:')) {
-            dataBuffer.writeln(line.substring(5).trim());
+          }
+          if (!_alertsController.isClosed) {
+            _alertsController.add(packets);
+          }
+          if (_state != BridgeConnectionState.streaming) {
+            _setState(BridgeConnectionState.streaming);
           }
         },
         onError: (Object error) {
-          debugPrint('Firebase RTDB SSE error: $error');
-          _scheduleReconnect();
+          debugPrint('Firestore live_alerts listener error: $error');
+          _setState(BridgeConnectionState.error);
         },
-        onDone: () {
-          if (!_disposed) {
-            _scheduleReconnect();
+      );
+
+      await _firestoreTelemetrySub?.cancel();
+      _firestoreTelemetrySub = firestore
+          .collection('esp32_telemetry')
+          .snapshots()
+          .listen(
+        (snapshot) {
+          final rows = snapshot.docs
+              .map((d) => <String, dynamic>{'id': d.id, ...d.data()})
+              .toList();
+          if (!_telemetryController.isClosed) {
+            _telemetryController.add(rows);
           }
         },
-        cancelOnError: true,
+        onError: (Object error) {
+          debugPrint('Firestore esp32_telemetry listener error: $error');
+        },
       );
-    } catch (e) {
-      debugPrint('Firebase RTDB SSE connection failed: $e');
-      _setState(BridgeConnectionState.error);
-      _scheduleReconnect();
-    }
-  }
 
-  void _scheduleReconnect() {
-    if (_disposed || !EnvConfig.hasFirebaseRtdbConfig) return;
-    _reconnectTimer?.cancel();
-    final delaySec = (1 << _retryAttempt).clamp(2, 30);
-    _retryAttempt = (_retryAttempt + 1).clamp(0, 5);
-    _reconnectTimer = Timer(Duration(seconds: delaySec), _connectSse);
+      _setState(BridgeConnectionState.streaming);
+    } catch (e) {
+      debugPrint('Cloud Firestore startListening error: $e');
+      _setState(BridgeConnectionState.error);
+    }
   }
 
   /// Parses a Firebase RTDB SSE frame (`put` or `patch`) into one or more
@@ -302,56 +297,107 @@ class FirebaseDesktopBridge {
     }
   }
 
-  /// Writes a doctor's SBAR instruction payload to Firebase Realtime Database
-  /// (`/doctor_instructions/{district}/{patientId}.json`) so ASHA workers in
-  /// `maternal-app-patient` see clinician orders immediately.
+  /// Writes a doctor referral/dispatch acknowledgement to Cloud Firestore `dispatch_acks`.
+  Future<bool> writeDispatchAck({
+    required String district,
+    required String patientId,
+    required Map<String, dynamic> payload,
+  }) async {
+    final firestore = _firestore;
+    if (firestore == null) return false;
+    final safeDistrict = district.trim().isEmpty
+        ? 'default_district'
+        : district.replaceAll(RegExp(r'[.#$\[\]/]'), '_');
+    final safePatient = patientId.replaceAll(RegExp(r'[.#$\[\]/]'), '_');
+    final docId = '${safeDistrict}_$safePatient';
+
+    try {
+      await firestore.collection('dispatch_acks').doc(docId).set(
+            <String, dynamic>{
+              ...payload,
+              'district': district,
+              'patient_id': patientId,
+              'updated_at': FieldValue.serverTimestamp(),
+            },
+            SetOptions(merge: true),
+          );
+      return true;
+    } catch (e) {
+      debugPrint('Firestore writeDispatchAck error: $e');
+      return false;
+    }
+  }
+
+  /// Writes a doctor's SBAR instruction payload to Cloud Firestore (`doctor_instructions`
+  /// and `dispatch_acks`) so ASHA workers in `maternal-app-patient` see clinician orders immediately.
   Future<bool> writeDoctorInstructionToRtdb({
     required String district,
     required String patientId,
     required Map<String, dynamic> payload,
   }) async {
-    if (!EnvConfig.hasFirebaseRtdbConfig) {
-      return false;
-    }
-    final baseUrl = EnvConfig.firebaseRtdbUrl.replaceAll(RegExp(r'/+$'), '');
-    final safeDistrict =
-        district.trim().isEmpty ? 'default_district' : district.replaceAll(RegExp(r'[.#$\[\]/]'), '_');
+    final firestore = _firestore;
+    if (firestore == null) return false;
+    final safeDistrict = district.trim().isEmpty
+        ? 'default_district'
+        : district.replaceAll(RegExp(r'[.#$\[\]/]'), '_');
     final safePatient = patientId.replaceAll(RegExp(r'[.#$\[\]/]'), '_');
-    final authQuery = EnvConfig.firebaseAuthToken.isNotEmpty
-        ? '?auth=${Uri.encodeQueryComponent(EnvConfig.firebaseAuthToken)}'
-        : '';
-    final uri = '$baseUrl/doctor_instructions/$safeDistrict/$safePatient.json$authQuery';
+    final docId = '${safeDistrict}_$safePatient';
 
     try {
-      await _dio.put<dynamic>(uri, data: payload);
+      await firestore.collection('doctor_instructions').doc(docId).set(
+            <String, dynamic>{
+              ...payload,
+              'district': district,
+              'patient_id': patientId,
+              'updated_at': FieldValue.serverTimestamp(),
+            },
+            SetOptions(merge: true),
+          );
+      await writeDispatchAck(
+        district: district,
+        patientId: patientId,
+        payload: payload,
+      );
       return true;
     } catch (e) {
-      debugPrint('writeDoctorInstructionToRtdb error: $e');
+      debugPrint('Firestore writeDoctorInstruction error: $e');
       return false;
     }
   }
 
-  /// Publishes an urgent referral/ambulance dispatch event to `/live_alerts/{district}/{patientId}.json`.
+  /// Publishes an urgent referral/ambulance dispatch event to Cloud Firestore
+  /// `live_alerts` and `dispatch_acks`.
   Future<bool> publishLiveAlertToRtdb({
     required String district,
     required String patientId,
     required Map<String, dynamic> payload,
   }) async {
-    if (!EnvConfig.hasFirebaseRtdbConfig) {
-      return false;
-    }
-    final baseUrl = EnvConfig.firebaseRtdbUrl.replaceAll(RegExp(r'/+$'), '');
-    final path = ChiguruSchema.liveAlertPath(district: district, patientId: patientId);
-    final authQuery = EnvConfig.firebaseAuthToken.isNotEmpty
-        ? '?auth=${Uri.encodeQueryComponent(EnvConfig.firebaseAuthToken)}'
-        : '';
-    final uri = '$baseUrl/$path.json$authQuery';
+    final firestore = _firestore;
+    if (firestore == null) return false;
+    final safeDistrict = district.trim().isEmpty
+        ? 'default_district'
+        : district.replaceAll(RegExp(r'[.#$\[\]/]'), '_');
+    final safePatient = patientId.replaceAll(RegExp(r'[.#$\[\]/]'), '_');
+    final docId = '${safeDistrict}_$safePatient';
 
     try {
-      await _dio.put<dynamic>(uri, data: payload);
+      await firestore.collection('live_alerts').doc(docId).set(
+            <String, dynamic>{
+              ...payload,
+              'district': district,
+              'patient_id': patientId,
+              'updated_at': FieldValue.serverTimestamp(),
+            },
+            SetOptions(merge: true),
+          );
+      await writeDispatchAck(
+        district: district,
+        patientId: patientId,
+        payload: payload,
+      );
       return true;
     } catch (e) {
-      debugPrint('publishLiveAlertToRtdb error: $e');
+      debugPrint('Firestore publishLiveAlert error: $e');
       return false;
     }
   }
@@ -365,10 +411,11 @@ class FirebaseDesktopBridge {
 
   void dispose() {
     _disposed = true;
-    _reconnectTimer?.cancel();
-    _sseSubscription?.cancel();
+    _firestoreAlertsSub?.cancel();
+    _firestoreTelemetrySub?.cancel();
     _httpClient.close();
     _alertsController.close();
+    _telemetryController.close();
     _stateController.close();
     _dispatchLogController.close();
   }

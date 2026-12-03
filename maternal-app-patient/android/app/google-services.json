@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "391615438246",
+    "project_id": "chiguru-b538b",
+    "storage_bucket": "chiguru-b538b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:391615438246:android:76153bd78bf55c500f8367",
+        "android_client_info": {
+          "package_name": "com.example.chiguru_app_interface"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyALCJsyuOiGUalJz5eQFp_vGs1DNzBlREw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
