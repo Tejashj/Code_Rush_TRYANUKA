@@ -26,3 +26,8 @@ export 'src/models/prescription_alert.dart';
 export 'src/models/subjective_checkin.dart';
 export 'src/models/vitals_reading.dart';
 export 'src/models/voice_triage_result.dart';
+export 'src/models/care_appointment.dart';
+export 'src/models/lab_test_booking.dart';
+export 'src/models/maternal_immunization_record.dart';
+export 'src/models/specialist_agent_message.dart';
+export 'src/models/phc_stockout_heatmap_entry.dart';
