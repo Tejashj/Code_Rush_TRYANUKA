@@ -1,3 +1,4 @@
+import 'package:chiguru_app_interface/core/widgets/chiguru_clay_kit.dart';
 import 'package:chiguru_app_interface/features/authentication/presentation/screens/patient_login_screen.dart';
 import 'package:chiguru_app_interface/features/authentication/presentation/screens/patient_returning_login_screen.dart';
 import 'package:chiguru_shared/chiguru_shared.dart';
@@ -15,8 +16,6 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
-  static const Color _bg = Color(0xFFF2F5F9);
-
   @override
   void dispose() {
     _pageController.dispose();
@@ -29,8 +28,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: _bg,
+    return ChiguruClayScaffold(
       body: PageView(
         controller: _pageController,
         onPageChanged: _onPageChanged,
@@ -40,6 +38,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
             highlight: 'chiguru',
             subtitle: 'Your intelligent maternal\nhealth & wellness companion.',
             ctaLabel: 'Continue as Mother',
+            accentColor: ChiguruTheme.emeraldPrimary,
             onCta: () => Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (_) =>
@@ -63,6 +62,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
             subtitle:
                 'Support your assigned mothers cohort\nand record rural check-ins offline.',
             ctaLabel: 'Continue as ASHA Worker',
+            accentColor: ChiguruTheme.terracottaAccent,
             onCta: () => Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (_) =>
@@ -91,6 +91,7 @@ class _WelcomePage extends StatelessWidget {
   final String highlight;
   final String subtitle;
   final String ctaLabel;
+  final Color accentColor;
   final VoidCallback onCta;
   final VoidCallback onSignIn;
   final String imagePath;
@@ -98,16 +99,12 @@ class _WelcomePage extends StatelessWidget {
   final int totalPages;
   final String swipeHint;
 
-  static const Color _navy = Color(0xFF1A2040);
-  static const Color _blue = Color(0xFF2563EB);
-  static const Color _textSecondary = Color(0xFF6B7280);
-  static const Color _signInRed = Color(0xFFE53935);
-
   const _WelcomePage({
     required this.title,
     required this.highlight,
     required this.subtitle,
     required this.ctaLabel,
+    required this.accentColor,
     required this.onCta,
     required this.onSignIn,
     required this.imagePath,
@@ -119,65 +116,71 @@ class _WelcomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
+    final dark = ChiguruClay.isDark(context);
 
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 28.0),
+        padding: const EdgeInsets.symmetric(horizontal: 26.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const SizedBox(height: 32),
-            Image.asset(
-              'assets/logo-icons/logo.png',
-              width: 64,
-              height: 64,
-              fit: BoxFit.contain,
-            ),
             const SizedBox(height: 24),
+            ChiguruClayCard(
+              radius: 22,
+              padding: const EdgeInsets.all(10),
+              tint: accentColor,
+              child: Image.asset(
+                'assets/logo-icons/logo.png',
+                width: 52,
+                height: 52,
+                fit: BoxFit.contain,
+              ),
+            ),
+            const SizedBox(height: 20),
             RichText(
               textAlign: TextAlign.center,
               text: TextSpan(
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: _navy,
+                  fontWeight: FontWeight.w800,
+                  color: dark ? Colors.white : ChiguruTheme.inkPrimary,
                   height: 1.2,
                 ),
                 children: [
                   TextSpan(text: '$title\n'),
                   TextSpan(
                     text: highlight,
-                    style: const TextStyle(color: _blue),
+                    style: TextStyle(color: accentColor),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
-                color: _textSecondary,
+                color: dark
+                    ? Colors.white.withValues(alpha: 0.72)
+                    : ChiguruTheme.inkSecondary,
                 height: 1.5,
               ),
             ),
-            const SizedBox(height: 28),
+            const SizedBox(height: 22),
             Expanded(
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  CustomPaint(
-                    size: Size(size.width - 56, size.width - 56),
-                    painter: _BlobPainter(),
-                  ),
-                  SvgPicture.asset(
+              child: ChiguruClayCard(
+                radius: 32,
+                padding: const EdgeInsets.all(20),
+                tint: accentColor,
+                child: Center(
+                  child: SvgPicture.asset(
                     imagePath,
-                    width: size.width * 0.72,
-                    height: size.width * 0.72,
+                    width: size.width * 0.64,
+                    height: size.width * 0.64,
                     fit: BoxFit.contain,
                   ),
-                ],
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -193,8 +196,8 @@ class _WelcomePage extends StatelessWidget {
                     height: 8,
                     decoration: BoxDecoration(
                       color: i == currentPage
-                          ? _blue
-                          : _blue.withValues(alpha: 0.25),
+                          ? accentColor
+                          : accentColor.withValues(alpha: 0.25),
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -204,53 +207,37 @@ class _WelcomePage extends StatelessWidget {
                   swipeHint,
                   style: TextStyle(
                     fontSize: 12,
-                    color: _textSecondary.withValues(alpha: 0.7),
+                    color: ChiguruTheme.inkSecondary.withValues(alpha: 0.8),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: onCta,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: _blue,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 18),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  elevation: 0,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      ctaLabel,
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Icon(Icons.arrow_forward_rounded, size: 20),
-                  ],
-                ),
-              ),
+            const SizedBox(height: 20),
+            ChiguruClayButton(
+              label: ctaLabel,
+              icon: Icons.arrow_forward_rounded,
+              color: accentColor,
+              expanded: true,
+              padding: const EdgeInsets.symmetric(vertical: 17, horizontal: 20),
+              onPressed: onCta,
             ),
             const SizedBox(height: 16),
             GestureDetector(
               onTap: onSignIn,
               child: RichText(
-                text: const TextSpan(
+                text: TextSpan(
                   text: 'Already have an account? ',
-                  style: TextStyle(fontSize: 14, color: _textSecondary),
-                  children: [
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: dark
+                        ? Colors.white.withValues(alpha: 0.72)
+                        : ChiguruTheme.inkSecondary,
+                  ),
+                  children: const [
                     TextSpan(
                       text: 'Sign In.',
                       style: TextStyle(
-                        color: _signInRed,
+                        color: ChiguruTheme.terracottaAccent,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -258,37 +245,10 @@ class _WelcomePage extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 22),
           ],
         ),
       ),
     );
   }
-}
-
-class _BlobPainter extends CustomPainter {
-  static const Color _blobColor = Color(0xFFFFFFFF);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = _blobColor
-      ..style = PaintingStyle.fill;
-
-    final path = Path();
-    final w = size.width;
-    final h = size.height;
-
-    path.moveTo(w * 0.52, h * 0.05);
-    path.cubicTo(w * 0.85, h * 0.05, w * 1.05, h * 0.3, w * 0.95, h * 0.55);
-    path.cubicTo(w * 0.85, h * 0.80, w * 0.65, h * 1.0, w * 0.40, h * 0.95);
-    path.cubicTo(w * 0.15, h * 0.90, w * -0.05, h * 0.70, w * 0.05, h * 0.45);
-    path.cubicTo(w * 0.12, h * 0.20, w * 0.25, h * 0.05, w * 0.52, h * 0.05);
-    path.close();
-
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

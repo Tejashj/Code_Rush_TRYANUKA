@@ -1,3 +1,5 @@
+import 'package:chiguru_app_interface/core/widgets/chiguru_clay_kit.dart';
+import 'package:chiguru_shared/chiguru_shared.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
@@ -148,18 +150,24 @@ class _MedicalChatbotPageState extends State<MedicalChatbotPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Scaffold(
+    return ChiguruClayScaffold(
       appBar: AppBar(
-        title: Row(
+        title: const Row(
           children: [
-            Icon(Icons.health_and_safety, color: theme.colorScheme.primary),
-            const SizedBox(width: 8),
-            const Text("Ask AI", style: TextStyle(fontWeight: FontWeight.bold)),
+            Icon(Icons.health_and_safety, color: ChiguruTheme.emeraldPrimary),
+            SizedBox(width: 8),
+            Text(
+              "Ask AI",
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                color: ChiguruTheme.inkPrimary,
+              ),
+            ),
           ],
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
-        foregroundColor: theme.colorScheme.primary,
+        foregroundColor: ChiguruTheme.inkPrimary,
         actions: [
           IconButton(
             icon: const Icon(Icons.delete_sweep_outlined),

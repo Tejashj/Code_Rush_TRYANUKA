@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:chiguru_app_interface/core/services/firebase_sync_service.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
 import 'package:chiguru_app_interface/core/services/supabase_service.dart';
+import 'package:chiguru_app_interface/core/widgets/chiguru_clay_kit.dart';
 import 'package:chiguru_app_interface/features/asha/presentation/widgets/asha_cohort_banner.dart';
 import 'package:chiguru_app_interface/features/kick_contraction/presentation/screens/kick_contraction_screen.dart';
 import 'package:chiguru_app_interface/features/voice_triage/presentation/widgets/voice_triage_sheet.dart';
@@ -146,10 +147,13 @@ class _DailyCheckinScreenState extends ConsumerState<DailyCheckinScreen> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Vitals Logged Successfully!', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-          backgroundColor: const Color(0xFF00FFCC).withValues(alpha: 0.8),
+          content: const Text(
+            'Vitals Logged Successfully!',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          ),
+          backgroundColor: ChiguruTheme.emeraldPrimary,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         ),
       );
       Navigator.of(context).pop();
@@ -158,8 +162,8 @@ class _DailyCheckinScreenState extends ConsumerState<DailyCheckinScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      extendBodyBehindAppBar: true,
+    return ChiguruClayScaffold(
+      extendBody: true,
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'voice_triage_checkin_fab',
         onPressed: () => showVoiceTriageSheet(
@@ -193,29 +197,23 @@ class _DailyCheckinScreenState extends ConsumerState<DailyCheckinScreen> {
         label: const Text('Voice Triage'),
       ),
       appBar: AppBar(
-        title: const Text('Subjective Vitals', style: TextStyle(fontWeight: FontWeight.w600, letterSpacing: 1.2)),
+        title: const Text(
+          'Subjective Vitals',
+          style: TextStyle(
+            fontWeight: FontWeight.w800,
+            color: ChiguruTheme.inkPrimary,
+          ),
+        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
-        centerTitle: true,
+        centerTitle: false,
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF0A0E21),
-              Color(0xFF1D1E33),
-              Color(0xFF0A0E21),
-            ],
-          )
-        ),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
                 const AshaCohortBanner(),
                 // 1. Headache Locator
                 GlassCard(
@@ -310,19 +308,27 @@ class _DailyCheckinScreenState extends ConsumerState<DailyCheckinScreen> {
                         'Intuition Index', 
                         style: TextStyle(
                           fontSize: 18, 
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.1,
-                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.4,
+                          color: ChiguruTheme.inkPrimary,
                         )
                       ),
-                      const SizedBox(height: 24),
-                      const Text('Sense of Wrongness (Anxiety without pain)', style: TextStyle(color: Colors.white70)),
+                      const SizedBox(height: 20),
+                      const Text(
+                        'Sense of Wrongness (Anxiety without pain)',
+                        style: TextStyle(
+                          color: ChiguruTheme.inkSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                       SliderTheme(
                         data: SliderThemeData(
-                          activeTrackColor: const Color(0xFFFF007F),
-                          inactiveTrackColor: Colors.white.withValues(alpha: 0.1),
-                          thumbColor: const Color(0xFFFF007F),
-                          overlayColor: const Color(0xFFFF007F).withValues(alpha: 0.2),
+                          activeTrackColor: ChiguruTheme.terracottaAccent,
+                          inactiveTrackColor:
+                              ChiguruTheme.terracottaAccent.withValues(alpha: 0.16),
+                          thumbColor: ChiguruTheme.terracottaAccent,
+                          overlayColor:
+                              ChiguruTheme.terracottaAccent.withValues(alpha: 0.18),
                           trackHeight: 6,
                           thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
                         ),
@@ -336,13 +342,21 @@ class _DailyCheckinScreenState extends ConsumerState<DailyCheckinScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text('Nesting Surge (Energy Spike)', style: TextStyle(color: Colors.white70)),
+                      const Text(
+                        'Nesting Surge (Energy Spike)',
+                        style: TextStyle(
+                          color: ChiguruTheme.inkSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                       SliderTheme(
                         data: SliderThemeData(
-                          activeTrackColor: const Color(0xFF00FFCC),
-                          inactiveTrackColor: Colors.white.withValues(alpha: 0.1),
-                          thumbColor: const Color(0xFF00FFCC),
-                          overlayColor: const Color(0xFF00FFCC).withValues(alpha: 0.2),
+                          activeTrackColor: ChiguruTheme.emeraldPrimary,
+                          inactiveTrackColor:
+                              ChiguruTheme.emeraldPrimary.withValues(alpha: 0.16),
+                          thumbColor: ChiguruTheme.emeraldPrimary,
+                          overlayColor:
+                              ChiguruTheme.emeraldPrimary.withValues(alpha: 0.18),
                           trackHeight: 6,
                           thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
                         ),
@@ -359,49 +373,22 @@ class _DailyCheckinScreenState extends ConsumerState<DailyCheckinScreen> {
                   ),
                 ).animate().fadeIn(duration: 500.ms, delay: 400.ms).slideY(begin: 0.1, end: 0, curve: Curves.easeOutQuad),
                 
-                const SizedBox(height: 40),
+                const SizedBox(height: 32),
                 
                 // Submit Button
-                Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(30),
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF00FFCC), Color(0xFF00997A)],
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF00FFCC).withValues(alpha: 0.4),
-                        blurRadius: 20,
-                        spreadRadius: 2,
-                      )
-                    ]
-                  ),
-                  child: ElevatedButton(
-                    onPressed: _submitCheckIn,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.transparent,
-                      shadowColor: Colors.transparent,
-                      padding: const EdgeInsets.symmetric(vertical: 20),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                    ),
-                    child: const Text(
-                      'LOG VITALS',
-                      style: TextStyle(
-                        fontSize: 16, 
-                        fontWeight: FontWeight.w900, 
-                        letterSpacing: 2,
-                        color: Color(0xFF0A0E21)
-                      ),
-                    ),
-                  ),
-                ).animate().fadeIn(duration: 500.ms, delay: 400.ms).scale(begin: const Offset(0.9, 0.9)),
+                ChiguruClayButton(
+                  label: 'LOG VITALS',
+                  icon: Icons.check_circle_outline_rounded,
+                  expanded: true,
+                  padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 20),
+                  onPressed: _submitCheckIn,
+                ).animate().fadeIn(duration: 500.ms, delay: 400.ms).scale(begin: const Offset(0.95, 0.95)),
                 
                 const SizedBox(height: 40),
               ],
             ),
           ),
         ),
-      ),
-    );
+      );
   }
 }

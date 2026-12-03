@@ -1,4 +1,5 @@
 import 'package:chiguru_app_interface/core/constants/app_colors.dart';
+import 'package:chiguru_app_interface/core/widgets/chiguru_clay_kit.dart';
 import 'package:chiguru_app_interface/features/anemia_screener/presentation/screens/anemia_screener_screen.dart';
 import 'package:chiguru_app_interface/features/blood_loss_screener/presentation/screens/blood_loss_screener_screen.dart';
 import 'package:chiguru_app_interface/features/camera_ppg/presentation/screens/camera_ppg_screen.dart';
@@ -189,43 +190,46 @@ class ClinicalSuiteQuickGrid extends StatelessWidget {
             ),
             itemBuilder: (context, index) {
               final item = items[index];
-              return Material(
-                color: item.color.withValues(alpha: 0.06),
-                borderRadius: BorderRadius.circular(12),
-                child: InkWell(
-                  onTap: item.onTap,
-                  borderRadius: BorderRadius.circular(12),
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(item.icon, size: 22, color: item.color),
-                        const SizedBox(height: 5),
-                        Text(
-                          item.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                        Text(
-                          item.subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 9.5,
-                            color: Colors.blueGrey.shade600,
-                          ),
-                        ),
-                      ],
+              return ChiguruClayCard(
+                radius: 18,
+                padding: const EdgeInsets.all(8),
+                tint: item.color,
+                onTap: item.onTap,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: ChiguruClay.insetWellDecoration(
+                        context,
+                        radius: 10,
+                        tint: item.color,
+                      ),
+                      child: Icon(item.icon, size: 19, color: item.color),
                     ),
-                  ),
+                    const SizedBox(height: 5),
+                    Text(
+                      item.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    Text(
+                      item.subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 9.5,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               );
             },

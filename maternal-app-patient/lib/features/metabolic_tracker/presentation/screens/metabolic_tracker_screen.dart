@@ -1,4 +1,5 @@
 import 'package:chiguru_app_interface/core/constants/app_colors.dart';
+import 'package:chiguru_app_interface/core/widgets/chiguru_clay_kit.dart';
 import 'package:chiguru_app_interface/core/widgets/clinical_decision_support_banner.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
 import 'package:chiguru_app_interface/features/metabolic_tracker/services/metabolic_tracker_service.dart';
@@ -112,12 +113,12 @@ class _MetabolicTrackerScreenState extends State<MetabolicTrackerScreen> {
   Widget build(BuildContext context) {
     final latest = _logs.isNotEmpty ? _logs.first : null;
 
-    return Scaffold(
+    return ChiguruClayScaffold(
       bottomNavigationBar: const ClinicalDecisionSupportBanner(),
       appBar: AppBar(
         title: const Text(
           'DIPSI GDM & Thyroid Tracker',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          style: TextStyle(fontWeight: FontWeight.w800),
         ),
         actions: [
           IconButton(

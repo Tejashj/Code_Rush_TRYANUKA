@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:chiguru_app_interface/core/widgets/chiguru_clay_kit.dart';
 import 'package:chiguru_app_interface/features/dashboard/presentation/screens/patient_dashboard_screen.dart';
 import 'package:chiguru_app_interface/features/features_hub/presentation/screens/features_hub_screen.dart';
 import 'package:chiguru_app_interface/features/health_records/presentation/screens/health_records_screen.dart';
+import 'package:chiguru_shared/chiguru_shared.dart';
+import 'package:flutter/material.dart';
 
 class PatientShellScreen extends StatefulWidget {
   const PatientShellScreen({super.key});
@@ -27,49 +29,117 @@ class _PatientShellScreenState extends State<PatientShellScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final dark = ChiguruClay.isDark(context);
 
-    return Scaffold(
+    return ChiguruClayScaffold(
       body: IndexedStack(
         index: _selectedIndex,
         children: _widgetOptions,
       ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          boxShadow: [
-            BoxShadow(
-              color: theme.colorScheme.primary.withOpacity(0.3),
-              blurRadius: 10,
-              offset: const Offset(0, -2),
-            ),
-          ],
+      bottomNavigationBar: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+        child: ChiguruClayCard(
+          radius: 26,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _ClayNavItem(
+                icon: Icons.analytics_outlined,
+                activeIcon: Icons.analytics_rounded,
+                label: 'Dashboard',
+                selected: _selectedIndex == 0,
+                dark: dark,
+                onTap: () => _onItemTapped(0),
+              ),
+              _ClayNavItem(
+                icon: Icons.apps_outlined,
+                activeIcon: Icons.apps_rounded,
+                label: 'Features',
+                selected: _selectedIndex == 1,
+                dark: dark,
+                onTap: () => _onItemTapped(1),
+              ),
+              _ClayNavItem(
+                icon: Icons.folder_copy_outlined,
+                activeIcon: Icons.folder_copy_rounded,
+                label: 'Records',
+                selected: _selectedIndex == 2,
+                dark: dark,
+                onTap: () => _onItemTapped(2),
+              ),
+            ],
+          ),
         ),
-        child: BottomNavigationBar(
-          backgroundColor: theme.colorScheme.primary,
-          elevation: 0,
-          items: const <BottomNavigationBarItem>[
-            BottomNavigationBarItem(
-              icon: Icon(Icons.analytics_outlined),
-              activeIcon: Icon(Icons.analytics_rounded),
-              label: 'Dashboard',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.apps_outlined),
-              activeIcon: Icon(Icons.apps_rounded),
-              label: 'Features',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.folder_copy_outlined),
-              activeIcon: Icon(Icons.folder_copy_rounded),
-              label: 'Records',
-            ),
-          ],
-          currentIndex: _selectedIndex,
-          selectedItemColor: theme.colorScheme.surface,
-          unselectedItemColor: theme.colorScheme.secondary,
-          showUnselectedLabels: true,
-          type: BottomNavigationBarType.fixed,
-          onTap: _onItemTapped,
+      ),
+    );
+  }
+}
+
+class _ClayNavItem extends StatelessWidget {
+  const _ClayNavItem({
+    required this.icon,
+    required this.activeIcon,
+    required this.label,
+    required this.selected,
+    required this.dark,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final IconData activeIcon;
+  final String label;
+  final bool selected;
+  final bool dark;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final activeColor = ChiguruTheme.emeraldPrimary;
+    final inactiveColor = dark
+        ? Colors.white.withValues(alpha: 0.62)
+        : ChiguruTheme.inkSecondary;
+
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+          padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 10),
+          decoration: selected
+              ? ChiguruClay.insetWellDecoration(
+                  context,
+                  radius: 18,
+                  tint: activeColor,
+                )
+              : null,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                selected ? activeIcon : icon,
+                size: 21,
+                color: selected ? activeColor : inactiveColor,
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    color: selected ? activeColor : inactiveColor,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

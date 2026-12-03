@@ -1,4 +1,6 @@
+import 'package:chiguru_app_interface/core/widgets/chiguru_clay_kit.dart';
 import 'package:chiguru_app_interface/core/widgets/clinical_suite_quick_grid.dart';
+import 'package:chiguru_shared/chiguru_shared.dart';
 import 'package:chiguru_app_interface/features/fetal_womb_twin/presentation/screens/fetal_womb_twin_screen.dart';
 import 'package:chiguru_app_interface/features/monitoring/presentation/screens/maternal_monitoring_screen.dart';
 import 'package:chiguru_app_interface/features/asha/presentation/widgets/asha_cohort_banner.dart';
@@ -267,65 +269,64 @@ class UnifiedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Card(
+    return ChiguruClayCard(
       margin: EdgeInsets.zero,
-      elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: theme.colorScheme.secondary.withOpacity(0.2)),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(20.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      radius: 24,
+      padding: const EdgeInsets.all(20.0),
+      tint: cardType == CardType.action
+          ? ChiguruTheme.terracottaAccent
+          : ChiguruTheme.emeraldPrimary,
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.secondary.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      icon,
-                      color: theme.colorScheme.primary,
-                      size: 26,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: theme.colorScheme.primary,
-                      ),
-                    ),
-                  ),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    color: theme.colorScheme.primary,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Text(
-                description,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: Colors.black54,
-                  height: 1.4,
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: ChiguruClay.insetWellDecoration(
+                  context,
+                  radius: 14,
+                  tint: cardType == CardType.action
+                      ? ChiguruTheme.terracottaAccent
+                      : ChiguruTheme.emeraldPrimary,
+                ),
+                child: Icon(
+                  icon,
+                  color: cardType == CardType.action
+                      ? ChiguruTheme.terracottaAccent
+                      : ChiguruTheme.emeraldPrimary,
+                  size: 24,
                 ),
               ),
-              const SizedBox(height: 20),
-              _buildContent(theme),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  title,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: ChiguruTheme.inkPrimary,
+                  ),
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: ChiguruTheme.emeraldPrimary,
+              ),
             ],
           ),
-        ),
+          const SizedBox(height: 14),
+          Text(
+            description,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: ChiguruTheme.inkSecondary,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 18),
+          _buildContent(theme),
+        ],
       ),
     );
   }
@@ -357,21 +358,10 @@ class UnifiedCard extends StatelessWidget {
         return Wrap(spacing: 8.0, runSpacing: 8.0, children: dataWidgets!);
 
       case CardType.action:
-        return SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(
-            onPressed: onTap,
-            style: ElevatedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: Text(
-              buttonText ?? 'Action',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-          ),
+        return ChiguruClayButton(
+          label: buttonText ?? 'Action',
+          expanded: true,
+          onPressed: onTap,
         );
     }
   }

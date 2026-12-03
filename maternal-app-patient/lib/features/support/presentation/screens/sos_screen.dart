@@ -1,3 +1,5 @@
+import 'package:chiguru_app_interface/core/widgets/chiguru_clay_kit.dart';
+import 'package:chiguru_shared/chiguru_shared.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:chiguru_app_interface/core/services/medmesh_integration_service.dart';
@@ -9,15 +11,18 @@ class Sos extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Scaffold(
+    return ChiguruClayScaffold(
       appBar: AppBar(
         title: const Text(
           'Emergency SOS',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontWeight: FontWeight.w800,
+            color: ChiguruTheme.inkPrimary,
+          ),
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
-        foregroundColor: theme.colorScheme.primary, // Adheres to global theme
+        foregroundColor: ChiguruTheme.inkPrimary,
       ),
       body: Center(
         child: ConstrainedBox(

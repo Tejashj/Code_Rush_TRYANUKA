@@ -1,6 +1,7 @@
 import 'package:chiguru_app_interface/core/services/firebase_sync_service.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
 import 'package:chiguru_app_interface/core/services/supabase_service.dart';
+import 'package:chiguru_app_interface/core/widgets/chiguru_clay_kit.dart';
 import 'package:chiguru_app_interface/features/asha/presentation/screens/asha_cohort_screen.dart';
 import 'package:chiguru_app_interface/features/authentication/presentation/screens/role_selection_screen.dart';
 import 'package:chiguru_app_interface/features/shell/presentation/screens/patient_shell_screen.dart';
@@ -96,19 +97,24 @@ class _UserSelectionScreenState extends State<UserSelectionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    final dark = ChiguruClay.isDark(context);
+
+    return ChiguruClayScaffold(
       appBar: AppBar(
         title: const Text('Select Chiguru Account'),
         actions: [
-          TextButton.icon(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const RoleSelectionScreen()),
-              );
-            },
-            icon: const Icon(Icons.person_add_alt_1_rounded),
-            label: const Text('Sign Up / OTP'),
+          Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: TextButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const RoleSelectionScreen()),
+                );
+              },
+              icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
+              label: const Text('Sign Up / OTP'),
+            ),
           ),
         ],
       ),
@@ -116,24 +122,28 @@ class _UserSelectionScreenState extends State<UserSelectionScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-            child: SegmentedButton<ChiguruUserRole>(
-              segments: const [
-                ButtonSegment(
-                  value: ChiguruUserRole.patient,
-                  label: Text('Mother'),
-                  icon: Icon(Icons.pregnant_woman_rounded),
-                ),
-                ButtonSegment(
-                  value: ChiguruUserRole.ashaWorker,
-                  label: Text('ASHA Worker'),
-                  icon: Icon(Icons.volunteer_activism_rounded),
-                ),
-              ],
-              selected: {_selectedRole},
-              onSelectionChanged: (selection) {
-                setState(() => _selectedRole = selection.first);
-                _fetchUsers();
-              },
+            child: ChiguruClayCard(
+              radius: 20,
+              padding: const EdgeInsets.all(6),
+              child: SegmentedButton<ChiguruUserRole>(
+                segments: const [
+                  ButtonSegment(
+                    value: ChiguruUserRole.patient,
+                    label: Text('Mother'),
+                    icon: Icon(Icons.pregnant_woman_rounded),
+                  ),
+                  ButtonSegment(
+                    value: ChiguruUserRole.ashaWorker,
+                    label: Text('ASHA Worker'),
+                    icon: Icon(Icons.volunteer_activism_rounded),
+                  ),
+                ],
+                selected: {_selectedRole},
+                onSelectionChanged: (selection) {
+                  setState(() => _selectedRole = selection.first);
+                  _fetchUsers();
+                },
+              ),
             ),
           ),
           Expanded(
@@ -141,47 +151,110 @@ class _UserSelectionScreenState extends State<UserSelectionScreen> {
                 ? const Center(child: CircularProgressIndicator())
                 : _users.isEmpty
                     ? Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              'No ${_selectedRole == ChiguruUserRole.ashaWorker ? 'ASHA Worker' : 'Mother'} accounts found.',
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: ChiguruClayCard(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'No ${_selectedRole == ChiguruUserRole.ashaWorker ? 'ASHA Worker' : 'Mother'} accounts found.',
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 16),
+                                ChiguruClayButton(
+                                  label: 'Create New Account',
+                                  icon: Icons.person_add_rounded,
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                          builder: (_) =>
+                                              const RoleSelectionScreen()),
+                                    );
+                                  },
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 12),
-                            ElevatedButton(
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (_) =>
-                                          const RoleSelectionScreen()),
-                                );
-                              },
-                              child: const Text('Create New Account'),
-                            ),
-                          ],
+                          ),
                         ),
                       )
-                    : ListView.builder(
+                    : ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                         itemCount: _users.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 12),
                         itemBuilder: (context, index) {
                           final u = _users[index];
-                          return ListTile(
-                            leading: CircleAvatar(
-                              backgroundImage: (u.avatarPath != null &&
-                                      u.avatarPath!.isNotEmpty)
-                                  ? AssetImage(u.avatarPath!)
-                                  : null,
-                              child: (u.avatarPath == null ||
-                                      u.avatarPath!.isEmpty)
-                                  ? const Icon(Icons.person)
-                                  : null,
+                          final accent = u.role == ChiguruUserRole.ashaWorker
+                              ? ChiguruTheme.terracottaAccent
+                              : ChiguruTheme.emeraldPrimary;
+                          return ChiguruClayCard(
+                            radius: 22,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 14,
                             ),
-                            title: Text(u.fullName),
-                            subtitle: Text(u.phoneNumber ?? 'No phone'),
-                            trailing:
-                                const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                            tint: accent,
                             onTap: () => _selectUser(u),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 48,
+                                  height: 48,
+                                  decoration: ChiguruClay.insetWellDecoration(
+                                    context,
+                                    radius: 16,
+                                    tint: accent,
+                                  ),
+                                  child: (u.avatarPath != null &&
+                                          u.avatarPath!.isNotEmpty)
+                                      ? ClipRRect(
+                                          borderRadius:
+                                              BorderRadius.circular(16),
+                                          child: Image.asset(
+                                            u.avatarPath!,
+                                            fit: BoxFit.cover,
+                                          ),
+                                        )
+                                      : Icon(Icons.person_rounded, color: accent),
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        u.fullName,
+                                        style: TextStyle(
+                                          fontSize: 15.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: dark
+                                              ? Colors.white
+                                              : ChiguruTheme.inkPrimary,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        u.phoneNumber ?? 'No phone',
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          color: dark
+                                              ? Colors.white
+                                                  .withValues(alpha: 0.7)
+                                              : ChiguruTheme.inkSecondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.arrow_forward_ios_rounded,
+                                  size: 16,
+                                  color: accent,
+                                ),
+                              ],
+                            ),
                           );
                         },
                       ),
