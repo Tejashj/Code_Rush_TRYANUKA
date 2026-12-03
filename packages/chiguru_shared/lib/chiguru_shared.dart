@@ -31,3 +31,4 @@ export 'src/models/lab_test_booking.dart';
 export 'src/models/maternal_immunization_record.dart';
 export 'src/models/specialist_agent_message.dart';
 export 'src/models/phc_stockout_heatmap_entry.dart';
+export 'src/theme/chiguru_theme.dart';

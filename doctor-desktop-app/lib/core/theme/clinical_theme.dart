@@ -4,47 +4,33 @@ import 'package:flutter/material.dart';
 /// High-contrast dark-mode clinical design system for the Malnad PHC
 /// Doctor Command Center.
 abstract final class ClinicalTheme {
-  static const Color bgCanvas = Color(0xFF070B14);
-  static const Color bgSurface = Color(0xFF0D1321);
-  static const Color bgElevated = Color(0xFF131B2E);
-  static const Color bgCard = Color(0xFF101828);
-  static const Color borderSubtle = Color(0xFF1F2A44);
-  static const Color borderStrong = Color(0xFF2E3D5E);
+  static const Color bgCanvas = ChiguruTheme.surfaceDark;
+  static const Color bgSurface = Color(0xFF121C19);
+  static const Color bgElevated = Color(0xFF1A2824);
+  static const Color bgCard = ChiguruTheme.cardDark;
+  static const Color borderSubtle = ChiguruTheme.borderDark;
+  static const Color borderStrong = Color(0xFF364D46);
 
-  static const Color primaryTeal = Color(0xFF14B8A6);
+  static const Color primaryTeal = ChiguruTheme.emeraldPrimary;
   static const Color accentBlue = Color(0xFF38BDF8);
-  static const Color p0Red = Color(0xFFFF4757);
-  static const Color p1Amber = Color(0xFFFF9F1A);
-  static const Color p2Yellow = Color(0xFFFACC15);
-  static const Color safeGreen = Color(0xFF2ED573);
-  static const Color violetAccent = Color(0xFFA78BFA);
+  static const Color p0Red = ChiguruTheme.riskCriticalP0;
+  static const Color p1Amber = ChiguruTheme.riskHighP1;
+  static const Color p2Yellow = ChiguruTheme.riskWatch;
+  static const Color safeGreen = ChiguruTheme.riskNormal;
+  static const Color violetAccent = ChiguruTheme.terracottaAccent;
 
-  static const Color textPrimary = Color(0xFFF8FAFC);
-  static const Color textSecondary = Color(0xFF94A3B8);
-  static const Color textMuted = Color(0xFF64748B);
+  static const Color textPrimary = Color(0xFFF8FAF9);
+  static const Color textSecondary = Color(0xFF9EB3AB);
+  static const Color textMuted = Color(0xFF6E857D);
 
-  static Color severityColor(RiskSeverity severity) => switch (severity) {
-        RiskSeverity.critical => p0Red,
-        RiskSeverity.high => p1Amber,
-        RiskSeverity.moderate => p2Yellow,
-        RiskSeverity.low => safeGreen,
-      };
+  static Color severityColor(RiskSeverity severity) =>
+      ChiguruTheme.colorForSeverity(severity);
+
+  static ThemeData lightTheme() => ChiguruTheme.lightTheme;
 
   static ThemeData darkTheme() {
-    const scheme = ColorScheme.dark(
-      primary: primaryTeal,
-      secondary: accentBlue,
-      tertiary: violetAccent,
-      error: p0Red,
-      surface: bgSurface,
-      onSurface: textPrimary,
-      outline: borderSubtle,
-    );
-
-    return ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      colorScheme: scheme,
+    final base = ChiguruTheme.darkTheme;
+    return base.copyWith(
       scaffoldBackgroundColor: bgCanvas,
       cardColor: bgCard,
       dividerColor: borderSubtle,

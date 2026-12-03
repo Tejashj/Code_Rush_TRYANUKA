@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:chiguru_app_interface/core/constants/app_colors.dart';
+import 'package:chiguru_app_interface/core/services/demo_cohort_bootstrapper.dart';
 import 'package:chiguru_app_interface/core/widgets/clinical_decision_support_banner.dart';
 import 'package:chiguru_app_interface/core/services/firebase_sync_service.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
@@ -303,6 +304,29 @@ class _JudgeDemoControlScreenState extends State<JudgeDemoControlScreen> {
                     ),
                   ],
                 ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: _runningScenario
+                    ? null
+                    : () async {
+                        setState(() => _runningScenario = true);
+                        final res = await DemoCohortBootstrapper
+                            .seedLiveCohortToCloudDb();
+                        if (!mounted) return;
+                        setState(() {
+                          _runningScenario = false;
+                          _lastLog = res.message;
+                        });
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(res.message)),
+                        );
+                      },
+                icon: const Icon(Icons.cloud_upload_rounded),
+                label: const Text('Seed Live Cohort to Cloud DB'),
               ),
             ),
             const SizedBox(height: 16),

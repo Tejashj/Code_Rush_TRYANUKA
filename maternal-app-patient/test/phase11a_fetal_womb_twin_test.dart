@@ -122,7 +122,7 @@ void main() {
         (tester) async {
       SharedPreferences.setMockInitialValues({});
       await LocalAuthService.initialize();
-      await DemoCohortBootstrapper.seedIfOfflineOrUnconfigured(force: true);
+      await DemoCohortBootstrapper.syncLiveCohortFromCloud();
 
       await tester.pumpWidget(
         const MaterialApp(home: FetalWombTwinScreen()),
