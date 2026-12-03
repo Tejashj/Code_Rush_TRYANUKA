@@ -1,0 +1,16 @@
+{
+  "dashboard": "ಮಾತೃ ಆರೋಗ್ಯ ಕೇಂದ್ರ",
+  "vitals_anomaly": "ವೈಟಲ್ಸ್ ಅಸಂಗತತೆ AI",
+  "medmesh_network": "ಮೆಡ್‌ಮೆಶ್ ನೆಟ್‌ವರ್ಕ್",
+  "subjective_vitals": "ಸ್ವಯಂ ವೈಟಲ್ಸ್",
+  "aura_postnatal": "ಆರಾ ಮಾನಸಿಕ ಆರೋಗ್ಯ",
+  "postnatal_recovery": "ಪ್ರಸವೋತ್ತರ ಚೇತರಿಕೆ",
+  "food_nutrition": "ಆಹಾರ ಮತ್ತು ಪೋಷಣೆ",
+  "offline_ml": "ಆಫ್‌ಲೈನ್ ML",
+  "offline_ble": "ಆಫ್‌ಲೈನ್ BLE",
+  "daily_checkin": "ದೈನಿಕ ತಪಾಸಣೆ",
+  "epds_tracker": "EPDS ಟ್ರ್ಯಾಕರ್",
+  "recovery_tracker": "ಚೇತರಿಕೆ ಟ್ರ್ಯಾಕರ್",
+  "ai_diet": "AI ಆಹಾರ ಸ್ಕ್ಯಾನರ್",
+  "welcome": "ಚಿಗುರುಗೆ ಸುಸ್ವಾಗತ"
+}

@@ -1,0 +1,7 @@
+.env
+**/build/
+**/.dart_tool/
+**/.gradle/
+**/ephemeral/
+__pycache__/
+*.pyc

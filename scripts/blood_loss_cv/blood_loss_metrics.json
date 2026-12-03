@@ -1,0 +1,5 @@
+{
+  "val_volume_mae_ml": 11.09,
+  "val_lochia_acc_pct": 100.0,
+  "tflite_bytes": 45968
+}

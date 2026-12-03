@@ -1,0 +1,5 @@
+{
+  "val_hb_mae_gdl": 0.939,
+  "val_tier_accuracy_pct": 71.39,
+  "tflite_bytes": 11140
+}

@@ -1,0 +1,8 @@
+{
+  "samples": 10000,
+  "num_features": 16,
+  "val_mae_preeclampsia_pct": 5.167,
+  "val_mae_preterm_pct": 5.439,
+  "tflite_bytes": 31004,
+  "tflite_path": "C:\\Users\\tejas\\Desktop\\CHIGURU\\maternal-app-patient\\assets\\ml\\digital_twin_forecaster.tflite"
+}

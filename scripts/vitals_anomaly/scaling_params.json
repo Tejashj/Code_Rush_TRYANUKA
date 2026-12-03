@@ -1,0 +1,124 @@
+{
+  "version": "2.0",
+  "num_features": 12,
+  "feature_names": [
+    "Gestational_Week",
+    "Systolic_BP",
+    "Diastolic_BP",
+    "Heart_Rate",
+    "SpO2",
+    "Temperature",
+    "Respiratory_Rate",
+    "Blood_Glucose",
+    "Hemoglobin",
+    "Body_Weight",
+    "Fetal_Heart_Rate",
+    "Urine_Protein"
+  ],
+  "min": [
+    4.000418663024902,
+    90.0,
+    60.0,
+    60.0,
+    96.00010681152344,
+    36.400001525878906,
+    12.0,
+    70.0,
+    10.5,
+    45.0,
+    110.0,
+    0.0
+  ],
+  "max": [
+    39.99729537963867,
+    120.0,
+    80.0,
+    95.0,
+    99.9999008178711,
+    37.5,
+    20.0,
+    100.0,
+    14.0,
+    95.0,
+    160.0,
+    1.0
+  ],
+  "scale": [
+    0.027780188247561455,
+    0.03333333507180214,
+    0.05000000074505806,
+    0.02857142873108387,
+    0.2500128746032715,
+    0.9090921878814697,
+    0.125,
+    0.03333333507180214,
+    0.2857142984867096,
+    0.019999999552965164,
+    0.019999999552965164,
+    1.0
+  ],
+  "anomaly_threshold": 0.059168919920921326,
+  "threshold_percentile": 95,
+  "reference_ranges": {
+    "Gestational_Week": {
+      "min": 4,
+      "max": 40,
+      "unit": "weeks"
+    },
+    "Systolic_BP": {
+      "min": 90,
+      "max": 120,
+      "unit": "mmHg"
+    },
+    "Diastolic_BP": {
+      "min": 60,
+      "max": 80,
+      "unit": "mmHg"
+    },
+    "Heart_Rate": {
+      "min": 60,
+      "max": 95,
+      "unit": "bpm"
+    },
+    "SpO2": {
+      "min": 95,
+      "max": 100,
+      "unit": "%"
+    },
+    "Temperature": {
+      "min": 36.4,
+      "max": 37.5,
+      "unit": "\u00b0C"
+    },
+    "Respiratory_Rate": {
+      "min": 12,
+      "max": 20,
+      "unit": "br/min"
+    },
+    "Blood_Glucose": {
+      "min": 70,
+      "max": 100,
+      "unit": "mg/dL"
+    },
+    "Hemoglobin": {
+      "min": 10.5,
+      "max": 14.0,
+      "unit": "g/dL"
+    },
+    "Body_Weight": {
+      "min": 45,
+      "max": 95,
+      "unit": "kg"
+    },
+    "Fetal_Heart_Rate": {
+      "min": 110,
+      "max": 160,
+      "unit": "bpm"
+    },
+    "Urine_Protein": {
+      "min": 0,
+      "max": 3,
+      "unit": "0-3"
+    }
+  }
+}
