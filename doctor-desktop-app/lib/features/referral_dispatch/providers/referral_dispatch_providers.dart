@@ -159,6 +159,37 @@ class ReferralDispatchNotifier
       state = AsyncValue.data(current);
     }
   }
+
+  /// Injects an Agumbe Ghat monsoon landslide detour ambulance route for
+  /// offline hackathon judge cascade demos.
+  void simulateAgumbeP0Cascade(String patientId) {
+    final current = List<ReferralDispatchItem>.from(state.valueOrNull ?? const []);
+    final idx = current.indexWhere((e) => e.patient.profile.id == patientId);
+    if (idx < 0) return;
+
+    final existing = current[idx];
+    final cascadePlan = AmbulanceDispatchPlan(
+      id: existing.plan.id,
+      patientId: patientId,
+      alertId: 'sim-p0-agumbe-$patientId',
+      createdAt: DateTime.now().toUtc(),
+      originVillage: 'Agumbe Ghat / Megaravalli Corridor',
+      targetFacilityName: 'McGann District Hospital & NICU, Shivamogga',
+      facilityTier: FacilityTier.districtTertiaryNicu,
+      estimatedEtaMinutes: 46,
+      monsoonHazardLevel: MonsoonHazardLevel.landslideDetour,
+      routeNotes:
+          'LIVE P0 CASCADE: Agumbe Ghat landslide detour active • Tunga bridge clear for 108 ALS KA-14-G-1084.',
+      ambulanceAssigned: '108 ALS • KA-14-G-1084',
+      status: AmbulanceDispatchStatus.dispatched,
+    );
+    current[idx] = ReferralDispatchItem(
+      patient: existing.patient,
+      acuity: existing.acuity,
+      plan: cascadePlan,
+    );
+    state = AsyncValue.data(current);
+  }
 }
 
 final referralDispatchProvider = StateNotifierProvider<ReferralDispatchNotifier,

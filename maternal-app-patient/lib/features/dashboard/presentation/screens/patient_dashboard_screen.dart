@@ -1,3 +1,4 @@
+import 'package:chiguru_app_interface/core/widgets/clinical_suite_quick_grid.dart';
 import 'package:chiguru_app_interface/features/asha/presentation/widgets/asha_cohort_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:chiguru_app_interface/features/vitals_anomaly/presentation/screens/vitals_anomaly_screen.dart';
@@ -186,6 +187,8 @@ class PatientDashboardScreen extends StatelessWidget {
               cardType: CardType.action,
             ),
             const SizedBox(height: 24),
+            const ClinicalSuiteQuickGrid(),
+            const SizedBox(height: 80),
           ],
         ),
       ),

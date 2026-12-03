@@ -1,3 +1,4 @@
+import 'package:chiguru_shared/chiguru_shared.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -11,6 +12,8 @@ import '../cohort/screens/cohort_registry_view.dart';
 import '../district_analytics/screens/district_rch_analytics_view.dart';
 import '../gateway/screens/medmesh_gateway_view.dart';
 import '../inspector/screens/patient_inspector_view.dart';
+import '../pph_console/providers/pph_providers.dart';
+import '../referral_dispatch/providers/referral_dispatch_providers.dart';
 import '../referral_dispatch/screens/referral_dispatch_view.dart';
 import '../triage/providers/triage_providers.dart';
 import '../triage/screens/triage_queue_view.dart';
@@ -200,6 +203,7 @@ class _CommandShellState extends ConsumerState<CommandShell> {
                     ref.read(alarmMutedProvider.notifier).state = next;
                     ref.read(alarmChimeServiceProvider).setMuted(next);
                   },
+                  onSimulateP0Cascade: () => _triggerP0CascadeDemo(context),
                 ),
                 if (activeP0Alerts.isNotEmpty)
                   SosAlarmBanner(
@@ -240,6 +244,44 @@ class _CommandShellState extends ConsumerState<CommandShell> {
       ),
     );
   }
+
+  void _triggerP0CascadeDemo(BuildContext context) {
+    const targetPatientId = 'pat-lakshmi';
+    final now = DateTime.now().toUtc();
+
+    ref.read(triageAlertsProvider.notifier).simulateIncomingP0Alert();
+    ref.read(selectedPatientIdProvider.notifier).state = targetPatientId;
+
+    final simPph = PphShockAssessment(
+      id: 'sim-pph-${now.millisecondsSinceEpoch}',
+      patientId: targetPatientId,
+      assessedAt: now,
+      heartRateBpm: 132,
+      systolicBp: 88,
+      shockIndex: 1.50,
+      ppgPerfusionIndex: 0.42,
+      dicroticNotchPresent: false,
+      compensatoryReserveScore: 22.0,
+      riskTier: PphRiskTier.criticalPph,
+      estimatedMinutesToDecompensation: 14,
+    );
+    ref.read(simulatedPphAssessmentsProvider.notifier).state = [simPph];
+
+    ref
+        .read(referralDispatchProvider.notifier)
+        .simulateAgumbeP0Cascade(targetPatientId);
+
+    ref.read(activeNavigationIndexProvider.notifier).state = 2;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Live P0 Cascade Simulated: SOS Alarm + SBAR + PPH Reserve Warning + Agumbe Ghat 108 Route',
+        ),
+        backgroundColor: ClinicalTheme.p0Red,
+      ),
+    );
+  }
 }
 
 class _CommandHeaderBar extends StatelessWidget {
@@ -248,6 +290,7 @@ class _CommandHeaderBar extends StatelessWidget {
   final BridgeConnectionState bridgeState;
   final bool muted;
   final VoidCallback onToggleMute;
+  final VoidCallback onSimulateP0Cascade;
 
   const _CommandHeaderBar({
     required this.title,
@@ -255,6 +298,7 @@ class _CommandHeaderBar extends StatelessWidget {
     required this.bridgeState,
     required this.muted,
     required this.onToggleMute,
+    required this.onSimulateP0Cascade,
   });
 
   @override
@@ -293,6 +337,21 @@ class _CommandHeaderBar extends StatelessWidget {
             label: liveFirebase ? 'RTDB SSE Live' : 'Firebase Bridge Ready',
             color: liveFirebase ? ClinicalTheme.accentBlue : ClinicalTheme.textSecondary,
             icon: Icons.bolt_rounded,
+          ),
+          const SizedBox(width: 10),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: ClinicalTheme.p0Red,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              textStyle: const TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            onPressed: onSimulateP0Cascade,
+            icon: const Icon(Icons.emergency_rounded, size: 15),
+            label: const Text('Simulate Live P0 Emergency'),
           ),
           const SizedBox(width: 10),
           IconButton(

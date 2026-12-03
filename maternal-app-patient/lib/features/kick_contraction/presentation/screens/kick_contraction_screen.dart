@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:chiguru_app_interface/core/constants/app_colors.dart';
+import 'package:chiguru_app_interface/core/widgets/clinical_decision_support_banner.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
 import 'package:chiguru_app_interface/features/asha/presentation/widgets/asha_cohort_banner.dart';
 import 'package:chiguru_app_interface/features/kick_contraction/services/kick_contraction_monitor_service.dart';
@@ -171,6 +172,7 @@ class _KickContractionScreenState extends State<KickContractionScreen> {
     };
 
     return Scaffold(
+      bottomNavigationBar: const ClinicalDecisionSupportBanner(),
       appBar: AppBar(
         title: const Text('Kick & Contraction TCN Monitor'),
       ),

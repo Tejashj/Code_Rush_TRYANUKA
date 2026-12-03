@@ -1,4 +1,5 @@
 import 'package:chiguru_app_interface/core/providers/app_providers.dart';
+import 'package:chiguru_app_interface/core/services/demo_cohort_bootstrapper.dart';
 import 'package:chiguru_app_interface/core/services/env_config_service.dart';
 import 'package:chiguru_app_interface/core/services/firebase_sync_service.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
@@ -22,6 +23,7 @@ Future<void> main() async {
   await SupabaseService.initializeIfConfigured();
   await FirebaseSyncService.instance.initialize();
   await LocalAuthService.initialize();
+  await DemoCohortBootstrapper.seedIfOfflineOrUnconfigured();
   await MedMeshIntegrationService.instance.initialize();
   await EasyLocalization.ensureInitialized();
 

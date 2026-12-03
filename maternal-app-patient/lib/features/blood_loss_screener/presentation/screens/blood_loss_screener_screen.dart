@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:chiguru_app_interface/core/constants/app_colors.dart';
+import 'package:chiguru_app_interface/core/widgets/clinical_decision_support_banner.dart';
 import 'package:chiguru_app_interface/features/asha/presentation/widgets/asha_cohort_banner.dart';
 import 'package:chiguru_app_interface/features/blood_loss_screener/services/blood_loss_screener_service.dart';
 import 'package:chiguru_shared/chiguru_shared.dart';
@@ -120,6 +121,7 @@ class _BloodLossScreenerScreenState extends State<BloodLossScreenerScreen> {
         : AppColors.tealAccent;
 
     return Scaffold(
+      bottomNavigationBar: const ClinicalDecisionSupportBanner(),
       appBar: AppBar(
         title: const Text('Postpartum Blood-Loss Screener'),
       ),

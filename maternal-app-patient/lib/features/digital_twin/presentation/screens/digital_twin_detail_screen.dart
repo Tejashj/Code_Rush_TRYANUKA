@@ -1,4 +1,5 @@
 import 'package:chiguru_app_interface/core/constants/app_colors.dart';
+import 'package:chiguru_app_interface/core/widgets/clinical_decision_support_banner.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
 import 'package:chiguru_app_interface/features/asha/presentation/widgets/asha_cohort_banner.dart';
 import 'package:chiguru_app_interface/features/digital_twin/domain/digital_twin_snapshot.dart';
@@ -61,6 +62,7 @@ class _DigitalTwinDetailScreenState extends State<DigitalTwinDetailScreen> {
     final baseline = assessment?.baseline;
 
     return Scaffold(
+      bottomNavigationBar: const ClinicalDecisionSupportBanner(),
       appBar: AppBar(
         title: const Text('Multimodal Digital Twin'),
         actions: [

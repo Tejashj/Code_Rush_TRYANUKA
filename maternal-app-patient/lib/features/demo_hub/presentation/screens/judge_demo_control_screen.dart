@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:chiguru_app_interface/core/constants/app_colors.dart';
+import 'package:chiguru_app_interface/core/widgets/clinical_decision_support_banner.dart';
 import 'package:chiguru_app_interface/core/services/firebase_sync_service.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
 import 'package:chiguru_app_interface/core/services/medmesh_integration_service.dart';
@@ -185,6 +186,7 @@ class _JudgeDemoControlScreenState extends State<JudgeDemoControlScreen> {
     final bridge = Teammate1Esp32Bridge.instance;
 
     return Scaffold(
+      bottomNavigationBar: const ClinicalDecisionSupportBanner(),
       appBar: AppBar(
         title: const Text('Live Hardware & Demo Control'),
       ),

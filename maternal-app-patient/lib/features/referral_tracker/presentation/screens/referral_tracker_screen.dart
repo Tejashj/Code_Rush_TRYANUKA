@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:chiguru_app_interface/core/constants/app_colors.dart';
+import 'package:chiguru_app_interface/core/widgets/clinical_decision_support_banner.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
 import 'package:chiguru_app_interface/features/referral_tracker/services/referral_tracker_service.dart';
 import 'package:chiguru_shared/chiguru_shared.dart';
@@ -182,6 +183,7 @@ class _ReferralTrackerScreenState extends State<ReferralTrackerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: const ClinicalDecisionSupportBanner(),
       appBar: AppBar(
         title: const Text(
           'Malnad Referral & 108 Tracker',

@@ -634,6 +634,26 @@ class SupabaseDesktopService {
     }
   }
 
+  Future<bool> acknowledgeHrAnomalyAlert({
+    required String alertId,
+    required String doctorId,
+  }) async {
+    final client = _client;
+    if (client == null || _mode != CloudSyncMode.liveConnected) return false;
+    try {
+      await client.from('hr_anomaly_alerts').update({
+        'acknowledged': true,
+        'acknowledged_by_doctor_id': doctorId,
+        'acknowledged_at': DateTime.now().toUtc().toIso8601String(),
+      }).eq('id', alertId);
+      _realtimeChangeController.add('hr_anomaly_alerts');
+      return true;
+    } catch (e) {
+      debugPrint('acknowledgeHrAnomalyAlert error: $e');
+      return false;
+    }
+  }
+
   Future<bool> dispatchDoctorSbarAction({
     required String patientId,
     required String doctorId,

@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:chiguru_app_interface/core/constants/app_colors.dart';
+import 'package:chiguru_app_interface/core/widgets/clinical_decision_support_banner.dart';
 import 'package:chiguru_app_interface/features/anemia_screener/services/anemia_screener_service.dart';
 import 'package:chiguru_app_interface/features/anemia_screener/services/color_calibration_processor.dart';
 import 'package:chiguru_app_interface/features/asha/presentation/widgets/asha_cohort_banner.dart';
@@ -115,6 +116,7 @@ class _AnemiaScreenerScreenState extends State<AnemiaScreenerScreen> {
     };
 
     return Scaffold(
+      bottomNavigationBar: const ClinicalDecisionSupportBanner(),
       appBar: AppBar(
         title: const Text('Anemia Screener (CV + TFLite)'),
       ),

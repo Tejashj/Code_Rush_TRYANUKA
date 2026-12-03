@@ -69,3 +69,8 @@ final digitalTwinPatientDataProvider =
     voiceLogs: voiceLogs,
   );
 });
+
+/// Tracks locally acknowledged Teammate 1 `hr_anomaly_alerts` IDs (works in
+/// both Supabase live and offline Demo Fallback modes).
+final acknowledgedHrAlertIdsProvider =
+    StateProvider<Set<String>>((ref) => const {});

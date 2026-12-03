@@ -15,17 +15,19 @@ class AshaCohortService implements IAshaCohortRepository {
   AshaCohortService._();
 
   Database? _db;
+  final Map<String, List<MaternalProfile>> _memoryFallback = {};
 
   Future<Database?> _ensureDb() async {
     if (kIsWeb) return null;
     if (_db != null) return _db;
-    final dbPath = await getDatabasesPath();
-    final path = p.join(dbPath, 'asha_cohort_cache.db');
-    _db = await openDatabase(
-      path,
-      version: 1,
-      onCreate: (db, _) async {
-        await db.execute('''
+    try {
+      final dbPath = await getDatabasesPath();
+      final path = p.join(dbPath, 'asha_cohort_cache.db');
+      _db = await openDatabase(
+        path,
+        version: 1,
+        onCreate: (db, _) async {
+          await db.execute('''
           CREATE TABLE IF NOT EXISTS cohort_cache (
             asha_worker_id TEXT NOT NULL,
             patient_id TEXT NOT NULL,
@@ -34,9 +36,12 @@ class AshaCohortService implements IAshaCohortRepository {
             PRIMARY KEY (asha_worker_id, patient_id)
           )
         ''');
-      },
-    );
-    return _db;
+        },
+      );
+      return _db;
+    } catch (_) {
+      return null;
+    }
   }
 
   @override
@@ -108,7 +113,9 @@ class AshaCohortService implements IAshaCohortRepository {
     }
 
     final db = await _ensureDb();
-    if (db == null) return [];
+    if (db == null) {
+      return List<MaternalProfile>.from(_memoryFallback[ashaWorkerId] ?? const []);
+    }
     final rows = await db.query(
       'cohort_cache',
       where: 'asha_worker_id = ?',
@@ -131,6 +138,8 @@ class AshaCohortService implements IAshaCohortRepository {
       );
       return;
     }
+
+    _memoryFallback[ashaWorkerId] = List<MaternalProfile>.from(mothers);
 
     final db = await _ensureDb();
     if (db == null) return;

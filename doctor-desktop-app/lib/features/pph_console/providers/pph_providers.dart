@@ -11,14 +11,19 @@ final pphRealtimeTickProvider = StreamProvider<String>((ref) {
   );
 });
 
+final simulatedPphAssessmentsProvider =
+    StateProvider<List<PphShockAssessment>>((ref) => const []);
+
 final allPphAssessmentsProvider =
     FutureProvider<List<PphShockAssessment>>((ref) async {
   ref.watch(pphRealtimeTickProvider);
+  final simulated = ref.watch(simulatedPphAssessmentsProvider);
   final supabase = ref.watch(supabaseDesktopServiceProvider);
   final remote = await supabase.fetchPphShockAssessments();
-  final list = remote.isNotEmpty
+  final baseList = remote.isNotEmpty
       ? remote
       : DemoClinicalSeed.pphShockAssessmentsByPatient().values.expand((e) => e).toList();
+  final list = [...simulated, ...baseList];
 
   // Trigger P0 chime if an unmobilized pre_crash_warning / critical_pph exists.
   final mobilized = ref.read(mobilizedPphProtocolIdsProvider);

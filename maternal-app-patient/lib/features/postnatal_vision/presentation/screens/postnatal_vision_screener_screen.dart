@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:chiguru_app_interface/core/constants/app_colors.dart';
+import 'package:chiguru_app_interface/core/widgets/clinical_decision_support_banner.dart';
 import 'package:chiguru_app_interface/features/asha/presentation/widgets/asha_cohort_banner.dart';
 import 'package:chiguru_app_interface/features/postnatal_vision/services/postnatal_vision_screener_service.dart';
 import 'package:chiguru_shared/chiguru_shared.dart';
@@ -123,6 +124,7 @@ class _PostnatalVisionScreenerScreenState
         : AppColors.tealAccent;
 
     return Scaffold(
+      bottomNavigationBar: const ClinicalDecisionSupportBanner(),
       appBar: AppBar(
         title: const Text('Postnatal Vision Screener'),
       ),

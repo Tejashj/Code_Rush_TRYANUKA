@@ -6,7 +6,9 @@ import '../../anemia_queue/widgets/anemia_cohort_queue_panel.dart';
 import '../../cohort/providers/cohort_providers.dart';
 import '../../digital_twin_inspector/providers/digital_twin_providers.dart';
 import '../../digital_twin_inspector/widgets/digital_twin_trajectory_panel.dart';
+import '../../digital_twin_inspector/widgets/hr_anomaly_agent_card.dart';
 import '../../digital_twin_inspector/widgets/vernacular_voice_triage_feed.dart';
+import '../widgets/clinical_decision_support_footer.dart';
 import '../../kick_contraction_monitor/widgets/kick_contraction_monitor_panel.dart';
 import '../../metabolic_console/widgets/metabolic_glycemic_panel.dart';
 import '../../nst_viewer/widgets/remote_nst_strip_panel.dart';
@@ -271,14 +273,25 @@ class PatientInspectorView extends ConsumerWidget {
                       data: (twinData) => Column(
                         children: [
                           SbarTriageBriefCard(bundle: bundle, twinData: twinData),
+                          const ClinicalDecisionSupportFooter(
+                            moduleTag: 'Guardrailed SBAR Triage',
+                          ),
                           const SizedBox(height: 16),
                           DigitalTwinTrajectoryPanel(
                             forecast: twinData.forecast,
                             latestVitals: twinData.latestVitals,
                             hrAnomalies: twinData.hrAnomalies,
                           ),
+                          const ClinicalDecisionSupportFooter(
+                            moduleTag: '72h Digital Twin Forecaster',
+                          ),
+                          const SizedBox(height: 16),
+                          HrAnomalyAgentCard(alerts: twinData.hrAnomalies),
                           const SizedBox(height: 16),
                           VernacularVoiceTriageFeed(logs: twinData.voiceLogs),
+                          const ClinicalDecisionSupportFooter(
+                            moduleTag: 'Vernacular Voice Triage',
+                          ),
                           const SizedBox(height: 16),
                         ],
                       ),
@@ -315,24 +328,51 @@ class PatientInspectorView extends ConsumerWidget {
                     SubjectivePreeclampsiaCard(checkins: bundle.subjectiveCheckins),
                     const SizedBox(height: 16),
                     PphCompensatoryConsoleCard(bundle: bundle),
+                    const ClinicalDecisionSupportFooter(
+                      moduleTag: 'PPH Compensatory Reserve',
+                    ),
                     const SizedBox(height: 16),
                     BloodLossAuditPanel(bundle: bundle),
+                    const ClinicalDecisionSupportFooter(
+                      moduleTag: 'Gravimetric Blood Loss CV',
+                    ),
                     const SizedBox(height: 16),
                     PostnatalVisionTriagePanel(bundle: bundle),
+                    const ClinicalDecisionSupportFooter(
+                      moduleTag: 'Postnatal Vision Triage',
+                    ),
                     const SizedBox(height: 16),
                     const CufflessPttTrendPanel(),
+                    const ClinicalDecisionSupportFooter(
+                      moduleTag: 'Cuffless PTT Arterial Stiffness',
+                    ),
                     const SizedBox(height: 16),
                     RemoteNstStripPanel(bundle: bundle),
+                    const ClinicalDecisionSupportFooter(
+                      moduleTag: 'Remote Doppler NST AI',
+                    ),
                     const SizedBox(height: 16),
                     KickContractionMonitorPanel(bundle: bundle),
+                    const ClinicalDecisionSupportFooter(
+                      moduleTag: 'TCN Labor & Kick Monitor',
+                    ),
                     const SizedBox(height: 16),
                     CameraPpgInspectorPanel(
                       gestationalWeek: summary.gestationalWeek.toDouble(),
                     ),
+                    const ClinicalDecisionSupportFooter(
+                      moduleTag: 'Camera-PPG Vitals',
+                    ),
                     const SizedBox(height: 16),
                     const AnemiaCohortQueuePanel(patientScoped: true),
+                    const ClinicalDecisionSupportFooter(
+                      moduleTag: 'Anemia Conjunctiva/Nail CV',
+                    ),
                     const SizedBox(height: 16),
                     MetabolicGlycemicPanel(bundle: bundle),
+                    const ClinicalDecisionSupportFooter(
+                      moduleTag: 'DIPSI Metabolic Forecaster',
+                    ),
                     const SizedBox(height: 16),
                     PrescriptionSafetyCard(prescriptions: bundle.prescriptions),
                   ],

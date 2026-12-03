@@ -1,4 +1,5 @@
 import 'package:chiguru_app_interface/core/constants/app_colors.dart';
+import 'package:chiguru_app_interface/core/widgets/clinical_suite_quick_grid.dart';
 import 'package:chiguru_app_interface/core/services/asha_cohort_service.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
 import 'package:chiguru_app_interface/features/anemia_screener/presentation/screens/anemia_screener_screen.dart';
@@ -225,11 +226,14 @@ class _AshaCohortScreenState extends State<AshaCohortScreen> {
                     : RefreshIndicator(
                         onRefresh: _loadCohort,
                         child: ListView.separated(
-                          padding: const EdgeInsets.all(16),
-                          itemCount: filtered.length,
+                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
+                          itemCount: filtered.length + 1,
                           separatorBuilder: (_, __) =>
                               const SizedBox(height: 10),
                           itemBuilder: (context, index) {
+                            if (index == filtered.length) {
+                              return const ClinicalSuiteQuickGrid();
+                            }
                             final m = filtered[index];
                             final isSelected = m.id == activeId;
                             return Card(
