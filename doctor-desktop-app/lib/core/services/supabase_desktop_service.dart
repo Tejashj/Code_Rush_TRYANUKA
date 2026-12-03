@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:chiguru_shared/chiguru_shared.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../features/digital_twin_inspector/models/hr_anomaly_alert.dart';
@@ -547,6 +549,21 @@ class SupabaseDesktopService {
     required String alertId,
     required String doctorId,
   }) async {
+    if (Firebase.apps.isNotEmpty) {
+      try {
+        await FirebaseFirestore.instance.collection('dispatch_acks').doc(alertId).set(
+          <String, dynamic>{
+            'alert_id': alertId,
+            'acknowledged': true,
+            'acknowledged_by_doctor_id': doctorId,
+            'updated_at': FieldValue.serverTimestamp(),
+          },
+          SetOptions(merge: true),
+        );
+      } catch (e) {
+        debugPrint('Firestore dispatch_acks ack skipped: $e');
+      }
+    }
     final client = _client;
     if (client == null || _mode != CloudSyncMode.liveConnected) return false;
     try {
@@ -1001,6 +1018,19 @@ class SupabaseDesktopService {
   }
 
   Future<bool> dispatchAmbulancePlan(AmbulanceDispatchPlan plan) async {
+    if (Firebase.apps.isNotEmpty) {
+      try {
+        await FirebaseFirestore.instance.collection('dispatch_acks').doc(plan.id).set(
+          <String, dynamic>{
+            ...plan.toJson(),
+            'updated_at': FieldValue.serverTimestamp(),
+          },
+          SetOptions(merge: true),
+        );
+      } catch (e) {
+        debugPrint('Firestore dispatch_acks plan skipped: $e');
+      }
+    }
     final client = _client;
     if (client == null || _mode != CloudSyncMode.liveConnected) return false;
     try {

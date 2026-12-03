@@ -213,9 +213,9 @@ class _JudgeDemoControlScreenState extends State<JudgeDemoControlScreen> {
                       label: 'Supabase Cloud',
                       active: SupabaseService.isConfigured,
                     ),
-                    const _StatusBadge(
-                      label: 'Firebase RTDB/FCM',
-                      active: true,
+                    _StatusBadge(
+                      label: 'Cloud Firestore/FCM',
+                      active: FirebaseSyncService.instance.isInitialized,
                     ),
                     _StatusBadge(
                       label: 'MedMesh BLE/Wi-Fi',

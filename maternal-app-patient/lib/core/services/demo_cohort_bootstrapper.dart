@@ -11,17 +11,17 @@ import 'package:chiguru_shared/chiguru_shared.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Live Supabase + Firebase RTDB cohort synchronizer for Mother & ASHA apps.
+/// Live Supabase + Cloud Firestore cohort synchronizer for Mother & ASHA apps.
 ///
 /// Startup never injects fabricated static demo lists into local memory:
 /// - When [SupabaseService.isConfigured] is true, it fetches live `profiles`,
 ///   `vitals_logs`, `digital_twin_forecasts`, `fetal_womb_twin_snapshots`,
 ///   `metabolic_glycemic_logs`, `ambulance_dispatches`, and
 ///   `clinical_referral_packets` from Supabase and subscribes to Supabase
-///   Realtime + Firebase RTDB doctor instruction streams.
+///   Realtime + Cloud Firestore live_alerts / dispatch_acks / doctor_instructions.
 /// - When offline, it reads strictly from the previously synced local cache.
 /// - [seedLiveCohortToCloudDb] is an explicit Judge/Admin action that pushes
-///   longitudinal Malnad records into Supabase and Firebase RTDB.
+///   longitudinal Malnad records into Supabase and Cloud Firestore.
 class DemoCohortBootstrapper {
   DemoCohortBootstrapper._();
 
@@ -34,6 +34,8 @@ class DemoCohortBootstrapper {
 
   static RealtimeChannel? _realtimeChannel;
   static StreamSubscription<Map<String, dynamic>?>? _firebaseOrderSub;
+  static StreamSubscription<List<MedMeshEmergencyPacket>>? _firestoreAlertsSub;
+  static StreamSubscription<List<Map<String, dynamic>>>? _firestoreAcksSub;
   static final StreamController<String> _liveUpdateController =
       StreamController<String>.broadcast();
   static Stream<String> get liveUpdateStream => _liveUpdateController.stream;
@@ -250,7 +252,21 @@ class DemoCohortBootstrapper {
     _firebaseOrderSub = FirebaseSyncService.instance
         .watchDoctorInstruction(district: district, patientId: patientId)
         .listen((_) {
-      _liveUpdateController.add('firebase_doctor_instruction');
+      _liveUpdateController.add('firestore_doctor_instruction');
+    });
+
+    _firestoreAlertsSub?.cancel();
+    _firestoreAlertsSub = FirebaseSyncService.instance
+        .watchLiveAlerts(district: district)
+        .listen((_) {
+      _liveUpdateController.add('firestore_live_alerts');
+    });
+
+    _firestoreAcksSub?.cancel();
+    _firestoreAcksSub = FirebaseSyncService.instance
+        .watchDispatchAcks(patientId)
+        .listen((_) {
+      _liveUpdateController.add('firestore_dispatch_acks');
     });
   }
 
