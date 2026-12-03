@@ -1,4 +1,5 @@
 import 'package:chiguru_app_interface/core/constants/app_colors.dart';
+import 'package:chiguru_app_interface/core/widgets/chiguru_clay_kit.dart';
 import 'package:chiguru_app_interface/features/monitoring/models/sensor_data_model.dart';
 import 'package:flutter/material.dart';
 
@@ -16,12 +17,9 @@ class SensorDebugPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final d = data;
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
+    return ChiguruClayCard(
+      radius: 20,
+      padding: EdgeInsets.zero,
       child: ExpansionTile(
         title: const Text(
           'Sensor Technical Information',

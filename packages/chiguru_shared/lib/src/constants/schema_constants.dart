@@ -56,4 +56,5 @@ abstract final class ChiguruSchema {
   static const String maternalImmunizationsTable = 'maternal_immunizations';
   static const String specialistAgentLogsTable = 'specialist_agent_logs';
   static const String phcStockoutHeatmapTable = 'phc_stockout_heatmap';
+  static const String esp32FsrHrLogsTable = 'esp32_fsr_hr_logs';
 }
