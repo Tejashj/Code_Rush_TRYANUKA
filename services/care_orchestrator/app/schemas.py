@@ -12,7 +12,7 @@ VaccineCode = Literal["TT_1", "TT_2", "TT_BOOSTER", "TDAP", "INFLUENZA"]
 ImmunizationStatus = Literal["upcoming", "due_now", "administered", "overdue"]
 AgentPersona = Literal[
     "mental_health_epds",
-    "nutrition_malnad",
+    "nutrition_chiguru",
     "prenatal_yoga",
     "medication_explainer",
     "lactation_postpartum",
@@ -149,7 +149,7 @@ class OcrAnalyzeResponse(BaseModel):
     requires_doctor_review: bool
 
 
-# --- Regional Malnad PHC Stockout & Risk Heatmap ---
+# --- Regional Chiguru PHC Stockout & Risk Heatmap ---
 class PhcInventoryUpdate(BaseModel):
     facility_id: str
     facility_name: str

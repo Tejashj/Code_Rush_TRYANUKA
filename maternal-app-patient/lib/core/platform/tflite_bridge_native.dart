@@ -5,8 +5,19 @@ class TfliteBridge {
 
   Interpreter? _interpreter;
 
-  Future<void> loadFromAsset(String assetPath, {int threads = 1}) async {
+  Future<void> loadFromAsset(
+    String assetPath, {
+    int threads = 2,
+    bool useXnnpack = true,
+  }) async {
     final options = InterpreterOptions()..threads = threads;
+    if (useXnnpack) {
+      try {
+        options.addDelegate(XNNPackDelegate());
+      } catch (_) {
+        // Safe fallback to CPU threads if XNNPACK delegate is unavailable.
+      }
+    }
     _interpreter = await Interpreter.fromAsset(assetPath, options: options);
   }
 

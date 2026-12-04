@@ -13,7 +13,7 @@ class AppConstants {
   ];
 
   // Asset Paths
-  static const String modelAssetPath = 'assets/ml/best_float16.tflite';
+  static const String modelAssetPath = 'assets/ml/best_int8.tflite';
   static const String databaseAssetPath = 'assets/food_nutrition.db';
   static const String samplePlateAssetPath = 'assets/sample_plate.jpg';
 

@@ -50,7 +50,7 @@ class PatientReferralDispatchCard extends ConsumerWidget {
                   const SizedBox(width: 8),
                   const Flexible(
                     child: Text(
-                      'Malnad Monsoon & Terrain Ambulance Dispatch',
+                      'Chiguru Monsoon & Terrain Ambulance Dispatch',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,

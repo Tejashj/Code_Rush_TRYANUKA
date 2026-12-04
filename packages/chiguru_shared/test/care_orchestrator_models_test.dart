@@ -64,7 +64,7 @@ void main() {
         id: 'msg_1',
         patientId: 'p1',
         sessionId: 'sess_1',
-        agentPersona: 'nutrition_malnad',
+        agentPersona: 'nutrition_chiguru',
         language: 'kn',
         userQuery: 'ರಾಗಿ ಮುದ್ದೆ ಮತ್ತು ಕಬ್ಬಿಣಾಂಶ ಆಹಾರದ ಬಗ್ಗೆ ತಿಳಿಸಿ',
         agentResponse: 'ರಾಗಿ ಮುದ್ದೆ, ನುಗ್ಗೆ ಸೊಪ್ಪು ಮತ್ತು ಬೆಲ್ಲ ಸೇವಿಸಿ.',

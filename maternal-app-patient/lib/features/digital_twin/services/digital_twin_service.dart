@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:chiguru_app_interface/core/platform/tflite_bridge.dart';
+import 'package:chiguru_app_interface/services/ml/edge_ml_engine.dart';
+import 'package:chiguru_shared/chiguru_shared.dart';
 import 'package:chiguru_app_interface/core/services/firebase_sync_service.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
 import 'package:chiguru_app_interface/core/services/supabase_service.dart';
@@ -18,20 +19,6 @@ class DigitalTwinService {
   static final DigitalTwinService instance = DigitalTwinService._();
   DigitalTwinService._();
 
-  static const String _modelAsset = 'assets/ml/digital_twin_forecaster.tflite';
-  final TfliteBridge _tflite = TfliteBridge();
-  bool _attemptedLoad = false;
-
-  Future<void> _ensureModelLoaded() async {
-    if (_attemptedLoad || !TfliteBridge.isSupported) return;
-    _attemptedLoad = true;
-    try {
-      await _tflite.loadFromAsset(_modelAsset);
-    } catch (e) {
-      debugPrint('DigitalTwinService: TFLite load fallback active: $e');
-    }
-  }
-
   /// Runs a full Digital Twin assessment for [patientId] using last 7 days of
   /// vitals, optional override inputs (e.g. from interactive what-if or sensor stream),
   /// and external HR anomaly signal.
@@ -47,8 +34,6 @@ class DigitalTwinService {
     double? epdsScore,
     bool syncToCloud = true,
   }) async {
-    await _ensureModelLoaded();
-
     final baselineEngine = PersonalBaselineEngine.instance;
     final readings = await baselineEngine.loadLast7DaysReadings(patientId);
     final latestReading = readings.isNotEmpty ? readings.last : null;
@@ -81,7 +66,8 @@ class DigitalTwinService {
     );
 
     final vector = _buildFeatureVector(input, baseline);
-    final (peRisk, ptRisk, usedTflite) = _runInference(vector, input, baseline);
+    final (peRisk, ptRisk, usedTflite) =
+        await _runInference(vector, input, baseline);
 
     final factors = _buildContributingFactors(input, baseline);
     final trajectory = _build72hTrajectory(peRisk, ptRisk, baseline.bpDriftDelta);
@@ -186,21 +172,19 @@ class DigitalTwinService {
     ];
   }
 
-  (double, double, bool) _runInference(
+  Future<(double, double, bool)> _runInference(
     List<double> features,
     DigitalTwinInput input,
     RollingVitalsBaseline baseline,
-  ) {
-    if (_tflite.isLoaded && TfliteBridge.isSupported) {
-      try {
-        final output = [List<double>.filled(2, 0.0)];
-        _tflite.run([features], output);
-        final pe = (output[0][0] * 100.0).clamp(0.0, 100.0);
-        final pt = (output[0][1] * 100.0).clamp(0.0, 100.0);
-        return (pe, pt, true);
-      } catch (e) {
-        debugPrint('DigitalTwinService TFLite run failed, using fallback: $e');
-      }
+  ) async {
+    final mlPred =
+        await EdgeMlEngine.instance.predictVitalsAndFetalRisk(features);
+    if (mlPred != null) {
+      return (
+        mlPred.preeclampsiaRiskPercent.clamp(0.0, 100.0),
+        mlPred.pretermRiskPercent.clamp(0.0, 100.0),
+        true,
+      );
     }
 
     // Web / masked-feature deterministic fallback matching training calibration

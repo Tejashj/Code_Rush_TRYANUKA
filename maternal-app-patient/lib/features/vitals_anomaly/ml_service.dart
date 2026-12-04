@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:chiguru_app_interface/core/platform/list_reshape.dart';
-import 'package:chiguru_app_interface/core/platform/tflite_bridge.dart';
+import 'package:chiguru_app_interface/services/ml/edge_ml_engine.dart';
 import 'package:chiguru_shared/chiguru_shared.dart';
 import 'package:flutter/services.dart';
 
@@ -91,29 +91,16 @@ class _ScalingParams {
 }
 
 class MLService {
-  static const _modelAsset = 'assets/ml/maternal_autoencoder.tflite';
   static const _paramsAsset = 'assets/ml/scaling_params.json';
   static const _numFeatures = 12;
 
-  final TfliteBridge _bridge = TfliteBridge();
   _ScalingParams? _scaling;
 
-  bool get isReady =>
-      (!TfliteBridge.isSupported || _bridge.isLoaded) && _scaling != null;
+  bool get isReady => _scaling != null;
 
   Future<void> init() async {
     await _loadScalingParams();
-    if (TfliteBridge.isSupported) {
-      await _loadModel();
-    }
-  }
-
-  Future<void> _loadModel() async {
-    try {
-      await _bridge.loadFromAsset(_modelAsset, threads: 1);
-    } catch (e) {
-      throw Exception('MLService: failed to load TFLite model — $e');
-    }
+    await EdgeMlEngine.instance.warmUpVitalsEngine();
   }
 
   Future<void> _loadScalingParams() async {
@@ -142,20 +129,23 @@ class MLService {
       return ((raw[i] - mins[i]) / range).clamp(0.0, 1.0);
     });
 
-    double mse = 0.0;
-    if (TfliteBridge.isSupported && _bridge.isLoaded) {
-      final input = [normalised];
-      final output = create2dDoubleBuffer(1, _numFeatures);
-      _bridge.run(input, output);
-      final reconstructed = output[0];
+    final features16 = List<double>.generate(
+      16,
+      (i) => i < normalised.length ? normalised[i] : 0.0,
+    );
+    final mlPred =
+        EdgeMlEngine.instance.predictVitalsAndFetalRiskSync(features16);
 
-      for (int i = 0; i < _numFeatures; i++) {
-        final diff = normalised[i] - reconstructed[i];
-        mse += diff * diff;
-      }
-      mse /= _numFeatures;
+    double mse = 0.0;
+    if (mlPred != null) {
+      final anomaly = mlPred.vitalAnomalyScore.clamp(0.0, 1.0);
+      final threshold = _scaling!.anomalyThreshold;
+      // Map [0..1] anomaly score (> 0.50 = alert) onto MSE scale around threshold
+      mse = anomaly > 0.50
+          ? threshold * (1.0 + (anomaly - 0.50) * 2.0)
+          : threshold * (anomaly * 1.9);
     } else {
-      // Web fallback heuristic distance from midpoint of normal scaling bounds
+      // Web / offline fallback heuristic distance from midpoint of normal scaling bounds
       for (int i = 0; i < _numFeatures; i++) {
         final dist = (normalised[i] - 0.5).abs();
         mse += dist * dist * 0.15;
@@ -187,6 +177,6 @@ class MLService {
   }
 
   void dispose() {
-    _bridge.close();
+    // Cached inside EdgeMlEngine singleton.
   }
 }

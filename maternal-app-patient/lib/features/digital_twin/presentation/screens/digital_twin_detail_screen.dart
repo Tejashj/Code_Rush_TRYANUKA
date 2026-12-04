@@ -5,6 +5,7 @@ import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
 import 'package:chiguru_app_interface/features/asha/presentation/widgets/asha_cohort_banner.dart';
 import 'package:chiguru_app_interface/features/digital_twin/domain/digital_twin_snapshot.dart';
 import 'package:chiguru_app_interface/features/digital_twin/services/digital_twin_service.dart';
+import 'package:chiguru_app_interface/features/digital_twin/services/user_digital_twin_repository.dart';
 import 'package:chiguru_shared/chiguru_shared.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +22,7 @@ class DigitalTwinDetailScreen extends StatefulWidget {
 
 class _DigitalTwinDetailScreenState extends State<DigitalTwinDetailScreen> {
   DigitalTwinAssessment? _assessment;
+  UserDigitalTwinState? _repoState;
   bool _loading = false;
 
   // Quick interactive overrides to test multimodal / masked inference live
@@ -33,8 +35,33 @@ class _DigitalTwinDetailScreenState extends State<DigitalTwinDetailScreen> {
   void initState() {
     super.initState();
     _assessment = widget.initialAssessment;
+    UserDigitalTwinRepository.instance.addListener(_onRepoUpdate);
     if (_assessment == null) {
-      _recompute(syncToCloud: false);
+      final uid = LocalAuthService.effectivePatientId ?? 'local_patient';
+      _repoState = UserDigitalTwinRepository.instance.stateFor(uid);
+      _assessment = _repoState?.assessment;
+      if (_assessment == null) {
+        _recompute(syncToCloud: false);
+      }
+      UserDigitalTwinRepository.instance.bindUser(uid);
+    }
+  }
+
+  @override
+  void dispose() {
+    UserDigitalTwinRepository.instance.removeListener(_onRepoUpdate);
+    super.dispose();
+  }
+
+  void _onRepoUpdate() {
+    if (!mounted || widget.initialAssessment != null) return;
+    final uid = LocalAuthService.effectivePatientId ?? 'local_patient';
+    final next = UserDigitalTwinRepository.instance.stateFor(uid);
+    if (next != null) {
+      setState(() {
+        _repoState = next;
+        _assessment = next.assessment;
+      });
     }
   }
 
@@ -96,6 +123,12 @@ class _DigitalTwinDetailScreenState extends State<DigitalTwinDetailScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const AshaCohortBanner(),
+                      if (_repoState != null) ...[
+                        _buildAttributionBanner(_repoState!),
+                        const SizedBox(height: 12),
+                        _buildOrganSystemsCard(_repoState!),
+                        const SizedBox(height: 12),
+                      ],
                       _buildModalityBanner(forecast, assessment!.usedNativeTflite),
                       const SizedBox(height: 16),
                       _buildBaselineComparisonCard(baseline, assessment.input),
@@ -108,6 +141,120 @@ class _DigitalTwinDetailScreenState extends State<DigitalTwinDetailScreen> {
                     ],
                   ),
                 ),
+    );
+  }
+
+  Widget _buildAttributionBanner(UserDigitalTwinState state) {
+    final isNewUser = !state.hasRecords;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: isNewUser
+            ? AppColors.accentLight
+            : AppColors.tealLight,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: (isNewUser ? AppColors.accent : AppColors.tealAccent)
+              .withValues(alpha: 0.35),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            isNewUser ? Icons.info_outline_rounded : Icons.sync_rounded,
+            size: 18,
+            color: isNewUser ? AppColors.accent : AppColors.tealAccent,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isNewUser
+                      ? 'New Profile — Log Vitals or Sync ESP32 to Personalize'
+                      : 'Latest Backend Change Attribution',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  state.latestChangeAttribution,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOrganSystemsCard(UserDigitalTwinState state) {
+    return Card(
+      elevation: 1.5,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Maternal Organ-System Status',
+                    style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800),
+                  ),
+                ),
+                Text(
+                  'Fetal Triage: ${state.fetalTriageStatus}',
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.accent,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: state.organSystems.entries.map((entry) {
+                final color = switch (entry.value) {
+                  OrganRiskTier.elevatedRisk => AppColors.riskCriticalP0,
+                  OrganRiskTier.watch => AppColors.riskWatch,
+                  OrganRiskTier.normal => AppColors.riskNormal,
+                };
+                return Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: color.withValues(alpha: 0.35)),
+                  ),
+                  child: Text(
+                    '${entry.key}: ${entry.value.label}',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: color,
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

@@ -2,9 +2,7 @@ import 'package:chiguru_app_interface/core/constants/app_colors.dart';
 import 'package:chiguru_app_interface/core/widgets/clinical_suite_quick_grid.dart';
 import 'package:chiguru_app_interface/core/services/asha_cohort_service.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
-import 'package:chiguru_app_interface/features/anemia_screener/presentation/screens/anemia_screener_screen.dart';
 import 'package:chiguru_app_interface/features/demo_hub/presentation/screens/judge_demo_control_screen.dart';
-import 'package:chiguru_app_interface/features/postnatal_vision/presentation/screens/postnatal_vision_screener_screen.dart';
 import 'package:chiguru_app_interface/features/asha/presentation/screens/asha_field_visit_screen.dart';
 import 'package:chiguru_app_interface/features/referral_tracker/presentation/screens/referral_tracker_screen.dart';
 import 'package:chiguru_app_interface/features/shell/presentation/screens/patient_shell_screen.dart';
@@ -90,27 +88,6 @@ class _AshaCohortScreenState extends State<AshaCohortScreen> {
                 context,
                 MaterialPageRoute(
                     builder: (_) => const JudgeDemoControlScreen()),
-              );
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.bloodtype_outlined),
-            tooltip: 'Anemia Screener',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const AnemiaScreenerScreen()),
-              );
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.child_care_rounded),
-            tooltip: 'Postnatal Vision Screener',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (_) => const PostnatalVisionScreenerScreen()),
               );
             },
           ),

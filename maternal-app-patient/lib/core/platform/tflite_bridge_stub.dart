@@ -1,7 +1,11 @@
 class TfliteBridge {
   static bool get isSupported => false;
 
-  Future<void> loadFromAsset(String assetPath, {int threads = 1}) async {
+  Future<void> loadFromAsset(
+    String assetPath, {
+    int threads = 2,
+    bool useXnnpack = true,
+  }) async {
     throw UnsupportedError('On-device TFLite inference is not available on Web.');
   }
 

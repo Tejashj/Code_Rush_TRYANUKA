@@ -256,7 +256,7 @@ CREATE TABLE IF NOT EXISTS public.postnatal_vision_screenings (
   referral_needed BOOLEAN NOT NULL DEFAULT FALSE
 );
 
--- 7. Phase 6: Malnad Monsoon Ambulance Dispatch & Facility Readiness
+-- 7. Phase 6: Chiguru Monsoon Ambulance Dispatch & Facility Readiness
 CREATE TABLE IF NOT EXISTS public.ambulance_dispatches (
   id TEXT PRIMARY KEY,
   patient_id TEXT NOT NULL,

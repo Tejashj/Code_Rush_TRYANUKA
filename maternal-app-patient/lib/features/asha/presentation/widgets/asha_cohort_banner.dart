@@ -3,9 +3,7 @@ import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
 import 'package:chiguru_app_interface/features/asha/presentation/screens/asha_cohort_screen.dart';
 import 'package:flutter/material.dart';
 
-/// Persistent banner shown to logged-in ASHA / Middle Health Workers so they
-/// always see which mother they are logging clinical data for and can switch
-/// mothers in one tap.
+
 class AshaCohortBanner extends StatelessWidget {
   const AshaCohortBanner({super.key});
 

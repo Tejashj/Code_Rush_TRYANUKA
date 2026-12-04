@@ -20,7 +20,7 @@ class _ReferralTrackerScreenState extends State<ReferralTrackerScreen> {
   DateTime _now = DateTime.now().toUtc();
 
   String get _patientId =>
-      LocalAuthService.effectivePatientId ?? 'pat_malnad_001';
+      LocalAuthService.effectivePatientId ?? 'pat_chiguru_001';
 
   @override
   void initState() {
@@ -186,7 +186,7 @@ class _ReferralTrackerScreenState extends State<ReferralTrackerScreen> {
       bottomNavigationBar: const ClinicalDecisionSupportBanner(),
       appBar: AppBar(
         title: const Text(
-          'Malnad Referral & 108 Tracker',
+          'Chiguru Referral & 108 Tracker',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),

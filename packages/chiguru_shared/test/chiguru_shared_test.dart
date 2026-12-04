@@ -14,8 +14,8 @@ void main() {
 
     test('ChiguruSchema liveAlertPath sanitizes district and patient ID', () {
       expect(
-        ChiguruSchema.liveAlertPath(district: 'malnad.east', patientId: 'p#1'),
-        'live_alerts/malnad_east/p_1',
+        ChiguruSchema.liveAlertPath(district: 'chiguru.east', patientId: 'p#1'),
+        'live_alerts/chiguru_east/p_1',
       );
     });
 
@@ -25,7 +25,7 @@ void main() {
         role: ChiguruUserRole.ashaWorker,
         fullName: 'Kavitha',
         phoneNumber: '+919876543210',
-        district: 'malnad',
+        district: 'chiguru',
       );
       final parsed = MaternalProfile.fromJson(profile.toJson());
       expect(parsed, profile);

@@ -107,7 +107,7 @@ void main() {
       );
     });
 
-    test('provides Malnad offline fallback dispatch and RCH packet streams',
+    test('provides Chiguru offline fallback dispatch and RCH packet streams',
         () async {
       final dispatches =
           await service.watchDispatches('pat_offline_test').first;

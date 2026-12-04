@@ -36,7 +36,7 @@ class DistrictRchAnalyticsView extends ConsumerWidget {
                   ),
                   SizedBox(height: 2),
                   Text(
-                    'Real-time epidemiological risk stratification & SLA performance across Malnad PHCs',
+                    'Real-time epidemiological risk stratification & SLA performance across Chiguru PHCs',
                     style: TextStyle(fontSize: 12.5, color: ClinicalTheme.textSecondary),
                   ),
                 ],
@@ -279,7 +279,7 @@ class _StratificationBarCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'High-Risk Cohort Stratification Across Malnad',
+            'High-Risk Cohort Stratification Across Chiguru',
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
@@ -385,7 +385,7 @@ class _PhcBreakdownCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Malnad PHC Cohort & ASHA Activity Breakdown',
+            'Chiguru PHC Cohort & ASHA Activity Breakdown',
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,

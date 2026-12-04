@@ -72,7 +72,7 @@ enum AmbulanceDispatchStatus {
   }
 }
 
-/// Malnad monsoon- & terrain-aware 108/PHC ambulance referral dispatch plan.
+/// Chiguru monsoon- & terrain-aware 108/PHC ambulance referral dispatch plan.
 class AmbulanceDispatchPlan extends Equatable {
   final String id;
   final String patientId;
@@ -132,7 +132,7 @@ class AmbulanceDispatchPlan extends Equatable {
           ) ??
           DateTime.now().toUtc(),
       originVillage:
-          (json['origin_village'] ?? json['originVillage'] ?? 'Malnad Hamlet')
+          (json['origin_village'] ?? json['originVillage'] ?? 'Chiguru Hamlet')
               .toString(),
       targetFacilityName: (json['target_facility_name'] ??
               json['targetFacilityName'] ??
@@ -152,7 +152,7 @@ class AmbulanceDispatchPlan extends Equatable {
           (json['route_notes'] ?? json['routeNotes'] ?? '').toString(),
       ambulanceAssigned: (json['ambulance_assigned'] ??
               json['ambulanceAssigned'] ??
-              '108-Malnad-Unit')
+              '108-Chiguru-Unit')
           .toString(),
       status: AmbulanceDispatchStatus.fromString(
         (json['status']) as String?,

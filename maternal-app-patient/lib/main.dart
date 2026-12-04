@@ -3,7 +3,6 @@ import 'package:chiguru_app_interface/core/services/demo_cohort_bootstrapper.dar
 import 'package:chiguru_app_interface/core/services/env_config_service.dart';
 import 'package:chiguru_app_interface/core/services/firebase_sync_service.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
-import 'package:chiguru_app_interface/core/services/medmesh_integration_service.dart';
 import 'package:chiguru_app_interface/core/services/supabase_service.dart';
 import 'package:chiguru_app_interface/firebase_options.dart';
 import 'package:chiguru_shared/chiguru_shared.dart';
@@ -37,7 +36,6 @@ Future<void> main() async {
   await FirebaseSyncService.instance.initialize();
   await LocalAuthService.initialize();
   await DemoCohortBootstrapper.syncLiveCohortFromCloud();
-  await MedMeshIntegrationService.instance.initialize();
   await EasyLocalization.ensureInitialized();
 
   runApp(

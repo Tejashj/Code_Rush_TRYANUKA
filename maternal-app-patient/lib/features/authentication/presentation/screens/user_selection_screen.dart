@@ -42,7 +42,7 @@ class _UserSelectionScreenState extends State<UserSelectionScreen> {
                 ? 'Kavitha (ASHA Worker Demo)'
                 : 'Lakshmi (Mother Demo)',
             phoneNumber: '+919876543210',
-            district: 'malnad',
+            district: 'chiguru',
           ),
         ];
         _isLoading = false;

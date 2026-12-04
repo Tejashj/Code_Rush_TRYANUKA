@@ -17,7 +17,7 @@ class Settings(BaseSettings):
 
     redis_url: str = "redis://localhost:6379/0"
     qdrant_url: str = "http://localhost:6333"
-    qdrant_collection: str = "malnad_maternal_guidelines"
+    qdrant_collection: str = "chiguru_maternal_guidelines"
 
     kafka_bootstrap_servers: str = ""
     kafka_care_topic: str = "chiguru.care.events"

@@ -2,8 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'dart:math' as math;
+import 'package:chiguru_app_interface/core/services/firebase_sync_service.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
-import 'package:chiguru_app_interface/core/services/medmesh_integration_service.dart';
 import 'package:chiguru_app_interface/core/services/supabase_service.dart';
 import 'package:chiguru_app_interface/features/asha/presentation/widgets/asha_cohort_banner.dart';
 import 'package:chiguru_shared/chiguru_shared.dart';
@@ -157,7 +157,7 @@ class _VitalsAnomalyScreenState extends State<VitalsAnomalyScreen>
       ),
     );
 
-    // Auto-trigger MedMesh P2P + Firebase emergency alert on vitals spike / elevated risk (>= 50/100)
+    // Auto-trigger Cloud Firestore + Supabase emergency alert on vitals spike / elevated risk (>= 50/100)
     final isSpike = vitals.systolicBp >= 140 ||
         vitals.diastolicBp >= 90 ||
         vitals.heartRate >= 110 ||
@@ -171,13 +171,24 @@ class _VitalsAnomalyScreenState extends State<VitalsAnomalyScreen>
               ? 'Tachycardia Spike (${vitals.heartRate.toInt()} bpm)'
               : 'Elevated Anomaly Risk (${result.riskScore.toStringAsFixed(0)}%)');
 
-      MedMeshIntegrationService.instance.sendVitalsSpikeAlert(
-        spikeType: spikeLabel,
-        systolicBp: vitals.systolicBp,
-        diastolicBp: vitals.diastolicBp,
-        heartRate: vitals.heartRate,
-        riskScore: result.riskScore,
-        riskCategory: result.riskLevelLabel,
+      FirebaseSyncService.instance.broadcastLiveAlert(
+        MedMeshEmergencyPacket(
+          alertId: 'va_${DateTime.now().millisecondsSinceEpoch}',
+          patientId: LocalAuthService.effectivePatientId ?? 'local_patient',
+          recordedByUserId: LocalAuthService.currentUserId,
+          deviceId: 'vitals_anomaly_engine',
+          alertType: spikeLabel,
+          riskScore: result.riskScore,
+          severity: result.riskScore >= 75
+              ? RiskSeverity.critical
+              : RiskSeverity.high,
+          priorityTier: result.riskScore >= 75 ? 'P0' : 'P1',
+          systolicBp: vitals.systolicBp,
+          diastolicBp: vitals.diastolicBp,
+          heartRate: vitals.heartRate,
+          notes: '$spikeLabel (${result.riskLevelLabel})',
+          recordedAt: DateTime.now().toUtc(),
+        ),
       );
 
       if (mounted) {
@@ -185,11 +196,11 @@ class _VitalsAnomalyScreenState extends State<VitalsAnomalyScreen>
           SnackBar(
             content: Row(
               children: [
-                const Icon(Icons.wifi_tethering, color: Colors.white),
+                const Icon(Icons.notifications_active, color: Colors.white),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    '⚡ MedMesh Offline Alert Broadcasted! ($spikeLabel)',
+                    '⚡ Cloud Emergency Alert Broadcasted! ($spikeLabel)',
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),

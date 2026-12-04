@@ -1,7 +1,6 @@
 import 'package:chiguru_app_interface/core/constants/app_colors.dart';
 import 'package:chiguru_app_interface/core/services/firebase_sync_service.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
-import 'package:chiguru_app_interface/core/services/medmesh_integration_service.dart';
 import 'package:chiguru_app_interface/core/services/supabase_service.dart';
 import 'package:chiguru_shared/chiguru_shared.dart';
 import 'package:flutter/material.dart';
@@ -35,16 +34,13 @@ class _AshaFieldVisitScreenState extends State<AshaFieldVisitScreen> {
   bool _saving = false;
 
   String get _patientId =>
-      LocalAuthService.effectivePatientId ?? 'pat_malnad_001';
+      LocalAuthService.effectivePatientId ?? 'pat_chiguru_001';
   String get _patientName => LocalAuthService.activePatientName;
   String get _district => LocalAuthService.activePatientDistrict;
 
   AshaSyncTransport _detectTransport() {
     if (SupabaseService.clientOrNull != null) {
       return AshaSyncTransport.supabaseDirect;
-    }
-    if (MedMeshIntegrationService.instance.isInitialized) {
-      return AshaSyncTransport.medmeshBleHop;
     }
     return AshaSyncTransport.offlineQueueReplay;
   }
@@ -59,12 +55,12 @@ class _AshaFieldVisitScreenState extends State<AshaFieldVisitScreen> {
 
     final log = AshaFieldVisitLog(
       id: 'visit_${_patientId}_${DateTime.now().millisecondsSinceEpoch}',
-      ashaWorkerId: LocalAuthService.currentUserId ?? 'asha_malnad_01',
+      ashaWorkerId: LocalAuthService.currentUserId ?? 'asha_chiguru_01',
       ashaWorkerName: LocalAuthService.currentUserName,
       patientId: _patientId,
       patientName: _patientName,
       village: _villageCtrl.text.trim().isEmpty
-          ? 'Malnad Village'
+          ? 'Chiguru Village'
           : _villageCtrl.text.trim(),
       visitedAt: DateTime.now().toUtc(),
       syncTransport: transport,

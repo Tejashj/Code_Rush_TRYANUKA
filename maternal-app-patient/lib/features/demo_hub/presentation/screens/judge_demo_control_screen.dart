@@ -5,15 +5,10 @@ import 'package:chiguru_app_interface/core/services/demo_cohort_bootstrapper.dar
 import 'package:chiguru_app_interface/core/widgets/clinical_decision_support_banner.dart';
 import 'package:chiguru_app_interface/core/services/firebase_sync_service.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
-import 'package:chiguru_app_interface/core/services/medmesh_integration_service.dart';
 import 'package:chiguru_app_interface/core/services/supabase_service.dart';
 import 'package:chiguru_app_interface/core/services/teammate1_esp32_bridge.dart';
-import 'package:chiguru_app_interface/features/anemia_screener/services/anemia_screener_service.dart';
 import 'package:chiguru_app_interface/features/asha/presentation/widgets/asha_cohort_banner.dart';
-import 'package:chiguru_app_interface/features/blood_loss_screener/services/blood_loss_screener_service.dart';
 import 'package:chiguru_app_interface/features/digital_twin/services/digital_twin_service.dart';
-import 'package:chiguru_app_interface/features/doppler_nst/services/doppler_nst_analyzer_service.dart';
-import 'package:chiguru_app_interface/features/pph_shock/services/pph_shock_analyzer_service.dart';
 import 'package:chiguru_app_interface/features/voice_triage/services/vernacular_clinical_mapper.dart';
 import 'package:chiguru_shared/chiguru_shared.dart';
 import 'package:flutter/material.dart';
@@ -46,7 +41,7 @@ class _JudgeDemoControlScreenState extends State<JudgeDemoControlScreen> {
   Future<void> _triggerScenario(int idx) async {
     if (_runningScenario) return;
     setState(() => _runningScenario = true);
-    final pid = LocalAuthService.effectivePatientId ?? 'demo_mother_malnad';
+    final pid = LocalAuthService.effectivePatientId ?? 'demo_mother_chiguru';
     final bridge = Teammate1Esp32Bridge.instance;
 
     try {
@@ -88,91 +83,61 @@ class _JudgeDemoControlScreenState extends State<JudgeDemoControlScreen> {
           _lastLog =
               'Scenario 1 dispatched: Digital Twin 72h PE=${dt.forecast.preeclampsiaRisk72h}%, Voice lang=${voice.detectedLanguage}, P0 sent.';
         case 2:
-          // 2. Severe Maternal Anemia (Hb 6.3 g/dL -> IV Iron Sucrose referral)
-          final severeAnemia = AnemiaScreeningResult(
-            id: 'demo_an_${DateTime.now().millisecondsSinceEpoch}',
-            patientId: pid,
-            recordedByUserId: LocalAuthService.currentUserId,
-            scannedAt: DateTime.now().toUtc(),
-            captureSite: AnemiaCaptureSite.conjunctiva,
-            estimatedHbGdl: 6.3,
-            anemiaTier: AnemiaTier.severe,
-            confidenceScore: 0.92,
-            whiteBalanceCalibrated: true,
-            needsIronSucroseReferral: true,
+          // 2. Severe Maternal Anemia P0 Alert (Hb 6.3 g/dL -> IV Iron Sucrose referral)
+          await FirebaseSyncService.instance.broadcastLiveAlert(
+            MedMeshEmergencyPacket(
+              alertId: 'demo_an_${DateTime.now().millisecondsSinceEpoch}',
+              patientId: pid,
+              recordedByUserId: LocalAuthService.currentUserId,
+              deviceId: 'chiguru_clinical_sync',
+              alertType: 'SEVERE_ANEMIA_IRON_SUCROSE',
+              riskScore: 84.0,
+              severity: RiskSeverity.high,
+              priorityTier: 'P0',
+              notes: 'Hb 6.3 g/dL (Severe) — IV Iron Sucrose referral.',
+              recordedAt: DateTime.now().toUtc(),
+            ),
           );
-          await AnemiaScreenerService.instance.saveAndSync(severeAnemia);
           _lastLog =
               'Scenario 2 dispatched: Hb 6.3 g/dL (Severe) -> IV Iron Sucrose referral & P0 alert sent.';
         case 3:
-          // 3. Occult PPH (Compensatory Reserve 26/100 + 620 mL cumulative pad loss)
-          final (ecg, ppg, sbp) =
-              PphShockAnalyzerService.generateSimulatedDualWaveforms(stage: 2);
-          final pph = await PphShockAnalyzerService.instance.assessDualWaveforms(
-            ecgSamples: ecg,
-            ppgSamples: ppg,
-            systolicBp: sbp,
-            patientId: pid,
-            autoEscalateUrgent: false,
-          );
-          final reserveAdjusted = PphShockAssessment(
-            id: pph.id,
-            patientId: pid,
-            recordedByUserId: LocalAuthService.currentUserId,
-            assessedAt: pph.assessedAt,
-            heartRateBpm: pph.heartRateBpm,
-            systolicBp: pph.systolicBp,
-            shockIndex: pph.shockIndex,
-            ppgPerfusionIndex: pph.ppgPerfusionIndex,
-            dicroticNotchPresent: false,
-            compensatoryReserveScore: 26.0,
-            riskTier: PphRiskTier.preCrashWarning,
-            estimatedMinutesToDecompensation: 18,
-          );
-          await PphShockAnalyzerService.instance.saveAndSync(reserveAdjusted);
-          final padLog = BloodLossGravimetricLog(
-            id: 'demo_bl_${DateTime.now().millisecondsSinceEpoch}',
-            patientId: pid,
-            recordedByUserId: LocalAuthService.currentUserId,
-            capturedAt: DateTime.now().toUtc(),
-            estimatedVolumeMl: 280.0,
-            cumulative24hMl: 620.0,
-            lochiaStage: LochiaStage.hemorrhagic,
-            referenceCalibrated: true,
-            pphAlertTriggered: true,
-          );
-          await BloodLossScreenerService.instance.saveAndSync(padLog);
-          _lastLog =
-              'Scenario 3 dispatched: Compensatory Reserve 26/100 + 620 mL cumulative blood loss -> P0 PPH alert sent.';
-        default:
-          // 4. Fetal Late Deceleration (102 bpm Doppler NST + Agumbe Ghat ambulance dispatch)
-          final env = DopplerNstAnalyzerService.generateSimulatedEnvelope(
-            scenario: 'deceleration',
-          );
-          final nst = await DopplerNstAnalyzerService.instance.analyzeEnvelope(
-            env,
-            patientId: pid,
-            isSimulatedSource: true,
-          );
-          await DopplerNstAnalyzerService.instance.saveAndSync(nst);
+          // 3. Postpartum Hemorrhage P0 Alert (620 mL cumulative -> P0 alert)
           await FirebaseSyncService.instance.broadcastLiveAlert(
             MedMeshEmergencyPacket(
-              alertId: 'demo_nst_${DateTime.now().millisecondsSinceEpoch}',
+              alertId: 'demo_bl_${DateTime.now().millisecondsSinceEpoch}',
+              patientId: pid,
+              recordedByUserId: LocalAuthService.currentUserId,
+              deviceId: 'chiguru_clinical_sync',
+              alertType: 'PPH_CRITICAL_620ML',
+              riskScore: 94.0,
+              severity: RiskSeverity.critical,
+              priorityTier: 'P0',
+              notes: '620 mL cumulative blood loss -> P0 PPH alert.',
+              recordedAt: DateTime.now().toUtc(),
+            ),
+          );
+          _lastLog =
+              'Scenario 3 dispatched: 620 mL cumulative blood loss -> P0 PPH alert sent.';
+        default:
+          // 4. Fetal Bradycardia + Agumbe Ghat ambulance dispatch
+          await FirebaseSyncService.instance.broadcastLiveAlert(
+            MedMeshEmergencyPacket(
+              alertId: 'demo_fhr_${DateTime.now().millisecondsSinceEpoch}',
               patientId: pid,
               recordedByUserId: LocalAuthService.currentUserId,
               district: 'shivamogga_agumbe',
-              deviceId: 'doppler_nst_ambulance_bridge',
+              deviceId: 'esp32_ambulance_bridge',
               alertType: 'FETAL_LATE_DECEL_AMBULANCE_DISPATCH',
               riskScore: 96.0,
               severity: RiskSeverity.critical,
               priorityTier: 'P0',
               notes:
-                  'Fetal bradycardia/late decel (${nst.baselineFhrBpm} bpm) — Agumbe Ghat monsoon 108 ambulance dispatch requested.',
+                  'Fetal bradycardia (102 bpm) — Agumbe Ghat monsoon 108 ambulance dispatch requested.',
               recordedAt: DateTime.now().toUtc(),
             ),
           );
           _lastLog =
-              'Scenario 4 dispatched: NST ${nst.baselineFhrBpm} bpm (${nst.nstClassification.wireValue}) + Agumbe Ghat ambulance P0 sent.';
+              'Scenario 4 dispatched: 102 bpm alert + Agumbe Ghat ambulance P0 sent.';
       }
       bridge.enqueueOfflineTask(() async {});
     } finally {
@@ -216,10 +181,6 @@ class _JudgeDemoControlScreenState extends State<JudgeDemoControlScreen> {
                     _StatusBadge(
                       label: 'Cloud Firestore/FCM',
                       active: FirebaseSyncService.instance.isInitialized,
-                    ),
-                    _StatusBadge(
-                      label: 'MedMesh BLE/Wi-Fi',
-                      active: MedMeshIntegrationService.instance.isInitialized,
                     ),
                     _StatusBadge(
                       label: 'Teammate 1 ESP32',

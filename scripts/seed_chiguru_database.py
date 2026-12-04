@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Standalone, idempotent cloud database seeder for Chiguru Maternal Health Platform.
-Upserts the Malnad maternal cohort, ASHA worker Kavitha, 7-day rolling vitals,
+Upserts the Chiguru maternal cohort, ASHA worker Kavitha, 7-day rolling vitals,
 Digital Twin forecasts, 3D fetal womb timelines, anemia, Doppler NST, PPH shock,
 metabolic glycemic logs, facility readiness, ambulance dispatches, ASHA visits,
 and HR anomaly alerts directly into Supabase PostgreSQL and Firebase RTDB.

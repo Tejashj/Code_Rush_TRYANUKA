@@ -8,7 +8,7 @@ import 'anemia_referral_card.dart';
 
 /// Filterable Anemia & Iron-Sucrose Referral Queue panel.
 /// When [patientScoped] is true, displays screenings for the active patient in
-/// `PatientInspectorView`; otherwise renders the full Malnad PHC queue.
+/// `PatientInspectorView`; otherwise renders the full Chiguru PHC queue.
 class AnemiaCohortQueuePanel extends ConsumerWidget {
   final bool patientScoped;
 

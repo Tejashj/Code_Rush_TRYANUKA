@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:chiguru_app_interface/core/platform/tflite_bridge.dart';
+import 'package:chiguru_app_interface/services/ml/edge_ml_engine.dart';
 import 'package:chiguru_app_interface/core/services/firebase_sync_service.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
 import 'package:chiguru_app_interface/core/services/supabase_service.dart';
@@ -25,20 +25,7 @@ class KickContractionMonitorService {
       KickContractionMonitorService._();
   KickContractionMonitorService._();
 
-  static const String _modelAsset = 'assets/ml/kick_contraction_tcn.tflite';
   static const int windowSamples = 300; // 15s @ 20 Hz
-  final TfliteBridge _tflite = TfliteBridge();
-  bool _attemptedLoad = false;
-
-  Future<void> _ensureModelLoaded() async {
-    if (_attemptedLoad || !TfliteBridge.isSupported) return;
-    _attemptedLoad = true;
-    try {
-      await _tflite.loadFromAsset(_modelAsset);
-    } catch (e) {
-      debugPrint('KickContractionMonitorService: TFLite fallback active: $e');
-    }
-  }
 
   /// Generates a 15s @ 20 Hz `[x, y, z]` window for simulation/testing.
   static List<List<double>> generateSimulatedWindow({
@@ -73,25 +60,15 @@ class KickContractionMonitorService {
   Future<AbdominalMotionClass> classifyWindow(
     List<List<double>> xyzWindow,
   ) async {
-    await _ensureModelLoaded();
     final norm = _resampleAndRemoveBaseline(xyzWindow);
 
-    if (_tflite.isLoaded && TfliteBridge.isSupported) {
-      try {
-        final inputTensor = [
-          [norm],
-        ];
-        final output = [List<double>.filled(3, 0.0)];
-        _tflite.run(inputTensor, output);
-        final logits = output[0];
-        int bestIdx = 0;
-        for (int i = 1; i < 3; i++) {
-          if (logits[i] > logits[bestIdx]) bestIdx = i;
-        }
-        return AbdominalMotionClass.values[bestIdx];
-      } catch (e) {
-        debugPrint('Kick/Contraction TFLite run failed, using heuristic: $e');
-      }
+    final mlPred = await EdgeMlEngine.instance.predictKickContraction(
+      norm.map((e) => e[0]).toList(),
+      norm.map((e) => e[1]).toList(),
+    );
+    if (mlPred != null) {
+      return AbdominalMotionClass
+          .values[mlPred.classIndex.clamp(0, AbdominalMotionClass.values.length - 1)];
     }
 
     // Web / deterministic DSP fallback:

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:chiguru_app_interface/core/services/medmesh_integration_service.dart';
+import 'package:chiguru_app_interface/core/services/firebase_sync_service.dart';
+import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
+import 'package:chiguru_shared/chiguru_shared.dart';
 
 class Sos extends StatelessWidget {
   const Sos({super.key});
@@ -54,7 +56,7 @@ class Sos extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Tap the buttons below to instantly connect to emergency medical services or broadcast an offline MedMesh alert.',
+                  'Tap the buttons below to instantly connect to emergency medical services or send a Cloud SOS alert.',
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: Colors.black87,
@@ -63,13 +65,13 @@ class Sos extends StatelessWidget {
                 ),
                 const SizedBox(height: 32),
 
-                // MedMesh Offline P2P Emergency Broadcast
+                // Cloud Emergency Broadcast
                 _buildEmergencyCard(
-                  title: 'MedMesh Offline P2P SOS',
-                  subtitle: 'Broadcast encrypted alert across nearby Bluetooth LE mesh nodes (No Internet Needed)',
-                  icon: Icons.wifi_tethering_rounded,
+                  title: 'Cloud Emergency SOS',
+                  subtitle: 'Broadcast critical alert directly to Doctor Desktop & PHC via Cloud Firestore + Supabase',
+                  icon: Icons.sos_rounded,
                   color: const Color(0xFF0EA5E9),
-                  onTap: () => _triggerMedMeshSos(context),
+                  onTap: () => _triggerCloudSos(context),
                 ),
                 const SizedBox(height: 16),
 
@@ -242,31 +244,39 @@ class Sos extends StatelessWidget {
     );
   }
 
-  // Function to trigger MedMesh Offline P2P SOS Broadcast
-  Future<void> _triggerMedMeshSos(BuildContext context) async {
-    final success = await MedMeshIntegrationService.instance.sendOfflineSosAlert(
-      alertType: 'CRITICAL_MATERNAL_SOS',
-      message: 'Urgent Maternal Emergency SOS broadcasted via MedMesh P2P Mesh Network.',
+  // Function to trigger Cloud Emergency SOS Broadcast
+  Future<void> _triggerCloudSos(BuildContext context) async {
+    await FirebaseSyncService.instance.broadcastLiveAlert(
+      MedMeshEmergencyPacket(
+        alertId: 'sos_${DateTime.now().millisecondsSinceEpoch}',
+        patientId: LocalAuthService.effectivePatientId ?? 'local_patient',
+        recordedByUserId: LocalAuthService.currentUserId,
+        deviceId: 'patient_sos_button',
+        alertType: 'CRITICAL_MATERNAL_SOS',
+        riskScore: 95.0,
+        severity: RiskSeverity.critical,
+        priorityTier: 'P0',
+        notes: 'Urgent Maternal Emergency SOS triggered from patient SOS screen.',
+        recordedAt: DateTime.now().toUtc(),
+      ),
     );
 
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Row(
             children: [
-              const Icon(Icons.wifi_tethering, color: Colors.white),
-              const SizedBox(width: 12),
+              Icon(Icons.notifications_active, color: Colors.white),
+              SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  success
-                      ? '🚨 MedMesh Emergency Alert broadcasted to all nearby P2P nodes!'
-                      : '⚠️ MedMesh offline broadcast initialized.',
+                  '🚨 Cloud Emergency SOS sent to Doctor Desktop & PHC!',
                 ),
               ),
             ],
           ),
-          backgroundColor: success ? const Color(0xFF0EA5E9) : Colors.orange.shade800,
-          duration: const Duration(seconds: 4),
+          backgroundColor: Color(0xFF0EA5E9),
+          duration: Duration(seconds: 4),
         ),
       );
     }

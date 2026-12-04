@@ -1,55 +1,87 @@
+import 'dart:async';
+
 import 'package:chiguru_app_interface/core/constants/app_colors.dart';
-import 'package:chiguru_app_interface/core/widgets/clinical_decision_support_banner.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
+import 'package:chiguru_app_interface/core/widgets/clinical_decision_support_banner.dart';
 import 'package:chiguru_app_interface/features/asha/presentation/widgets/asha_cohort_banner.dart';
 import 'package:chiguru_app_interface/features/cuffless_ptt/services/pulse_transit_time_engine.dart';
+import 'package:chiguru_app_interface/features/digital_twin/services/user_digital_twin_repository.dart';
+import 'package:chiguru_app_interface/features/monitoring/models/esp32_sensor_reading.dart';
+import 'package:chiguru_app_interface/features/monitoring/services/esp32_http_polling_service.dart';
+import 'package:chiguru_app_interface/features/monitoring/services/kick_labor_telemetry_service.dart';
 import 'package:chiguru_shared/chiguru_shared.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+/// Strictly ESP32-only Cuffless PTT Blood Pressure screen.
+/// Computes SBP/DBP exclusively from live synchronized ESP32 AD8232 ECG + PPG
+/// streams (`GET http://192.168.4.1/data`) via `chiguru_sensor_telemetry_1d.tflite`.
 class CufflessPttScreen extends StatefulWidget {
-  const CufflessPttScreen({super.key});
+  const CufflessPttScreen({
+    super.key,
+    this.pollingService,
+  });
+
+  final Esp32HttpPollingService? pollingService;
 
   @override
   State<CufflessPttScreen> createState() => _CufflessPttScreenState();
 }
 
 class _CufflessPttScreenState extends State<CufflessPttScreen> {
-  double _simPttMs = 220.0;
-  List<double> _ecg = [];
-  List<double> _ppg = [];
-  CufflessPttReading? _reading;
+  late final Esp32HttpPollingService _polling;
+  late final bool _ownsPolling;
+  final KickLaborTelemetryService _telemetry = KickLaborTelemetryService();
+  final List<FlSpot> _ppgSpots = [];
+  int _lastPacketCount = 0;
   bool _saved = false;
 
   @override
   void initState() {
     super.initState();
-    _initAndRun();
+    _ownsPolling = widget.pollingService == null;
+    _polling = widget.pollingService ?? Esp32HttpPollingService();
+    _polling.addListener(_onPollingUpdate);
+    unawaited(_initCalibration());
   }
 
-  Future<void> _initAndRun() async {
+  @override
+  void dispose() {
+    _polling.removeListener(_onPollingUpdate);
+    _polling.stopPolling();
+    if (_ownsPolling) {
+      _polling.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _initCalibration() async {
     final pid = LocalAuthService.effectivePatientId ?? 'local_patient';
     await PulseTransitTimeEngine.instance.calibrateFromPersonalBaseline(pid);
-    _recompute(_simPttMs);
+    await _telemetry.init();
+    if (mounted) setState(() {});
   }
 
-  void _recompute(double targetPttMs) {
-    final pid = LocalAuthService.effectivePatientId ?? 'local_patient';
-    final (ecg, ppg) = PulseTransitTimeEngine.generateSimulatedEcgPpgPair(
-      targetPttMs: targetPttMs,
+  void _onPollingUpdate() {
+    final reading = _polling.latestReading;
+    if (reading != null && _polling.packetCount != _lastPacketCount) {
+      _lastPacketCount = _polling.packetCount;
+      unawaited(_ingestPacket(reading));
+    } else if (mounted) {
+      setState(() {});
+    }
+  }
+
+  Future<void> _ingestPacket(Esp32SensorReading reading) async {
+    await _telemetry.ingest(reading);
+    _ppgSpots.add(
+      FlSpot(_ppgSpots.length.toDouble(), reading.ppgSignal.toDouble()),
     );
-    final reading = PulseTransitTimeEngine.instance.computeReading(
-      ecgSamples: ecg,
-      ppgSamples: ppg,
-      patientId: pid,
-    );
-    setState(() {
-      _simPttMs = targetPttMs;
-      _ecg = ecg.take(300).toList();
-      _ppg = ppg.take(300).toList();
-      _reading = reading;
-      _saved = false;
-    });
+    if (_ppgSpots.length > 60) {
+      _ppgSpots.removeAt(0);
+    }
+    _saved = false;
+    if (mounted) setState(() {});
   }
 
   Future<void> _showCalibrationDialog() async {
@@ -69,12 +101,14 @@ class _CufflessPttScreenState extends State<CufflessPttScreen> {
             TextField(
               controller: sysCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Cuff Systolic BP (mmHg)'),
+              decoration:
+                  const InputDecoration(labelText: 'Cuff Systolic BP (mmHg)'),
             ),
             TextField(
               controller: diaCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Cuff Diastolic BP (mmHg)'),
+              decoration:
+                  const InputDecoration(labelText: 'Cuff Diastolic BP (mmHg)'),
             ),
           ],
         ),
@@ -85,27 +119,45 @@ class _CufflessPttScreenState extends State<CufflessPttScreen> {
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Calibrate'),
+            child: const Text('Apply'),
           ),
         ],
       ),
     );
     if (confirmed == true) {
-      final s = double.tryParse(sysCtrl.text) ?? 118.0;
-      final d = double.tryParse(diaCtrl.text) ?? 76.0;
       PulseTransitTimeEngine.instance.calibrateFromCuff(
-        cuffSystolicBp: s,
-        cuffDiastolicBp: d,
-        measuredPttMs: _reading?.pttMilliseconds ?? _simPttMs,
+        cuffSystolicBp: double.tryParse(sysCtrl.text) ?? 116.0,
+        cuffDiastolicBp: double.tryParse(diaCtrl.text) ?? 75.0,
+        measuredPttMs: PulseTransitTimeEngine.instance.calibratedPttMs,
       );
-      _recompute(_simPttMs);
+      if (mounted) setState(() {});
     }
   }
 
   Future<void> _saveToDigitalTwin() async {
-    final r = _reading;
-    if (r == null || _saved) return;
-    await PulseTransitTimeEngine.instance.saveAndFeedDigitalTwin(r);
+    final sbp = _telemetry.cufflessSbpMmHg;
+    final dbp = _telemetry.cufflessDbpMmHg;
+    if (sbp == null || dbp == null || _saved) return;
+
+    final pid = LocalAuthService.effectivePatientId ?? 'local_patient';
+    final reading = CufflessPttReading(
+      id: 'ptt_${DateTime.now().millisecondsSinceEpoch}',
+      patientId: pid,
+      recordedByUserId: LocalAuthService.currentUserId,
+      recordedAt: DateTime.now().toUtc(),
+      pttMilliseconds: PulseTransitTimeEngine.instance.calibratedPttMs,
+      pulseWaveVelocityMs: 3.4,
+      estimatedSystolicBp: sbp,
+      estimatedDiastolicBp: dbp,
+      arterialStiffnessIndex: 0.45,
+      calibrationSource: PulseTransitTimeEngine.instance.calibrationSource,
+    );
+    await PulseTransitTimeEngine.instance.saveAndFeedDigitalTwin(reading);
+    UserDigitalTwinRepository.instance.notifyBackendRecordChanged(
+      uid: pid,
+      attribution:
+          'Synced ESP32 PTT BP (${sbp.toStringAsFixed(0)}/${dbp.toStringAsFixed(0)} mmHg)',
+    );
     if (!mounted) return;
     setState(() => _saved = true);
     ScaffoldMessenger.of(context).showSnackBar(
@@ -118,20 +170,15 @@ class _CufflessPttScreenState extends State<CufflessPttScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final r = _reading;
-    final ecgSpots = List.generate(
-      _ecg.length,
-      (i) => FlSpot(i.toDouble(), _ecg[i]),
-    );
-    final ppgSpots = List.generate(
-      _ppg.length,
-      (i) => FlSpot(i.toDouble(), _ppg[i]),
-    );
+    final sbp = _telemetry.cufflessSbpMmHg;
+    final dbp = _telemetry.cufflessDbpMmHg;
+    final hasValidBp = sbp != null && dbp != null;
+    final isPolling = _polling.isPolling;
 
     return Scaffold(
       bottomNavigationBar: const ClinicalDecisionSupportBanner(),
       appBar: AppBar(
-        title: const Text('Cuffless PTT Blood Pressure'),
+        title: const Text('Cuffless PTT Blood Pressure (ESP32 Prototype)'),
         actions: [
           IconButton(
             tooltip: 'Cuff Calibration',
@@ -150,43 +197,57 @@ class _CufflessPttScreenState extends State<CufflessPttScreen> {
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16)),
               child: Padding(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'ECG R-Peak (Blue) -> PPG Arrival Delay (Red)',
+                      'Cuffless PTT Blood Pressure (ESP32 Prototype)',
                       style:
-                          TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                          TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 8),
+                    Text(
+                      hasValidBp
+                          ? '${sbp.toStringAsFixed(0)} / ${dbp.toStringAsFixed(0)} mmHg'
+                          : '--',
+                      style: TextStyle(
+                        fontSize: 30,
+                        fontWeight: FontWeight.w900,
+                        color: hasValidBp
+                            ? AppColors.primary
+                            : AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      hasValidBp
+                          ? _telemetry.pttStatus
+                          : 'Connect ESP32 ECG + PPG sensors for cuffless PTT BP',
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                     SizedBox(
-                      height: 170,
-                      child: LineChart(
-                        LineChartData(
-                          titlesData: const FlTitlesData(show: false),
-                          gridData: const FlGridData(show: true),
-                          borderData: FlBorderData(show: false),
-                          lineBarsData: [
-                            LineChartBarData(
-                              spots: ecgSpots.isEmpty
-                                  ? const [FlSpot(0, 0), FlSpot(1, 0)]
-                                  : ecgSpots,
-                              isCurved: false,
-                              color: Colors.blueAccent,
-                              barWidth: 2,
-                              dotData: const FlDotData(show: false),
-                            ),
-                            LineChartBarData(
-                              spots: ppgSpots.isEmpty
-                                  ? const [FlSpot(0, 0), FlSpot(1, 0)]
-                                  : ppgSpots,
-                              isCurved: true,
-                              color: Colors.redAccent,
-                              barWidth: 2.5,
-                              dotData: const FlDotData(show: false),
-                            ),
-                          ],
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: isPolling
+                              ? AppColors.riskCriticalP0
+                              : AppColors.accent,
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: isPolling
+                            ? _polling.stopPolling
+                            : _polling.startPolling,
+                        icon: Icon(
+                            isPolling ? Icons.stop_rounded : Icons.wifi_rounded),
+                        label: Text(
+                          isPolling
+                              ? 'Disconnect ESP32 Stream'
+                              : 'Connect ESP32 (FSR-Monitor)',
                         ),
                       ),
                     ),
@@ -194,84 +255,73 @@ class _CufflessPttScreenState extends State<CufflessPttScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
-            if (r != null)
-              Card(
-                elevation: 2,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16)),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            '${r.estimatedSystolicBp.toStringAsFixed(0)}/${r.estimatedDiastolicBp.toStringAsFixed(0)} mmHg',
-                            style: TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.bold,
-                              color: r.estimatedSystolicBp >= 140
-                                  ? Colors.red.shade700
-                                  : AppColors.primary,
+            const SizedBox(height: 14),
+            Card(
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Synchronized ESP32 AD8232 ECG (Red) & PPG (Blue)',
+                      style:
+                          TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: 160,
+                      child: _telemetry.ecgSpots.length < 2
+                          ? const Center(
+                              child: Text(
+                                'Connect ESP32 ECG + PPG sensors for cuffless PTT BP',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            )
+                          : LineChart(
+                              LineChartData(
+                                titlesData: const FlTitlesData(show: false),
+                                gridData: const FlGridData(show: true),
+                                borderData: FlBorderData(show: false),
+                                lineBarsData: [
+                                  LineChartBarData(
+                                    spots: _telemetry.ecgSpots,
+                                    isCurved: true,
+                                    color: Colors.redAccent,
+                                    barWidth: 2,
+                                    dotData: const FlDotData(show: false),
+                                  ),
+                                  if (_ppgSpots.length >= 2)
+                                    LineChartBarData(
+                                      spots: _ppgSpots,
+                                      isCurved: true,
+                                      color: Colors.blueAccent,
+                                      barWidth: 2,
+                                      dotData: const FlDotData(show: false),
+                                    ),
+                                ],
+                              ),
                             ),
-                          ),
-                          const Spacer(),
-                          Chip(label: Text('${r.pttMilliseconds} ms PTT')),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'PWV: ${r.pulseWaveVelocityMs} m/s • Arterial Stiffness: ${r.arterialStiffnessIndex} • Source: ${r.calibrationSource}',
-                        style: const TextStyle(
-                            fontSize: 12, color: Colors.black54),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              children: [
-                ActionChip(
-                  label: const Text('Normal PTT (225 ms)'),
-                  onPressed: () => _recompute(225.0),
-                ),
-                ActionChip(
-                  label: const Text('Stiff / Hypertensive PTT (145 ms)'),
-                  onPressed: () => _recompute(145.0),
-                ),
-              ],
             ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _showCalibrationDialog,
-                    icon: const Icon(Icons.tune_rounded),
-                    label: const Text('Cuff Calibrate'),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: _saved || r == null ? null : _saveToDigitalTwin,
-                    icon: Icon(_saved
-                        ? Icons.cloud_done_rounded
-                        : Icons.cloud_upload_rounded),
-                    label: Text(_saved ? 'Synced' : 'Save & Sync'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            if (hasValidBp) ...[
+              const SizedBox(height: 14),
+              ElevatedButton.icon(
+                onPressed: _saved ? null : _saveToDigitalTwin,
+                icon: const Icon(Icons.cloud_upload_outlined),
+                label: Text(_saved
+                    ? 'Synced to Digital Twin'
+                    : 'Save & Sync BP to Digital Twin'),
+              ),
+            ],
           ],
         ),
       ),

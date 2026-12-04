@@ -2,26 +2,30 @@ import 'package:chiguru_app_interface/core/platform/list_reshape.dart';
 import 'package:chiguru_app_interface/core/platform/tflite_bridge.dart';
 import 'package:chiguru_app_interface/features/food_nutrition/core/constants/app_constants.dart';
 import 'package:chiguru_app_interface/features/food_nutrition/core/utils/nms_utils.dart';
+import 'package:chiguru_app_interface/services/ml/edge_ml_engine.dart';
 import 'package:flutter/material.dart';
 
 class TfliteModelDatasource {
-  final TfliteBridge _bridge = TfliteBridge();
+  TfliteBridge? _bridge;
 
   Future<void> init() async {
-    if (!TfliteBridge.isSupported || _bridge.isLoaded) return;
+    if (!TfliteBridge.isSupported) return;
     try {
-      await _bridge.loadFromAsset(AppConstants.modelAssetPath);
-      debugPrint("TFLite Model loaded successfully from ${AppConstants.modelAssetPath}");
+      _bridge = await EdgeMlEngine.instance.getMealDetectorBridge();
+      if (_bridge == null) {
+        throw Exception('Failed to initialize ${EdgeMlEngine.mealYoloInt8Asset}');
+      }
+      debugPrint("TFLite Model loaded successfully from ${EdgeMlEngine.mealYoloInt8Asset}");
     } catch (e) {
       debugPrint("TFLite Model initialization failed: $e");
       rethrow;
     }
   }
 
-  bool get isInitialized => !TfliteBridge.isSupported || _bridge.isLoaded;
+  bool get isInitialized => !TfliteBridge.isSupported || (_bridge?.isLoaded ?? false);
 
   void dispose() {
-    _bridge.close();
+    // Cached inside EdgeMlEngine singleton.
   }
 
   /// Runs object detection on a normalized float32 pixel buffer [1, 320, 320, 3].
@@ -29,7 +33,8 @@ class TfliteModelDatasource {
     if (!TfliteBridge.isSupported) {
       return const [];
     }
-    if (!_bridge.isLoaded) {
+    final bridge = _bridge ?? await EdgeMlEngine.instance.getMealDetectorBridge();
+    if (bridge == null || !bridge.isLoaded) {
       throw Exception("TFLite Model Interpreter is not initialized.");
     }
 
@@ -41,14 +46,14 @@ class TfliteModelDatasource {
       3,
     );
 
-    final outputShape = _bridge.getOutputShape(0);
+    final outputShape = bridge.getOutputShape(0);
     final numClasses = outputShape[1] - 4;
     final numAnchors = outputShape[2];
 
     final outputBuffer =
         create3dDoubleBuffer(outputShape[0], outputShape[1], outputShape[2]);
 
-    _bridge.run(input, outputBuffer);
+    bridge.run(input, outputBuffer);
 
     final List<PredictionItem> candidates = [];
 

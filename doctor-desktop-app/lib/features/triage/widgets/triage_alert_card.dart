@@ -98,7 +98,7 @@ class TriageAlertCard extends StatelessWidget {
                                   ),
                                   _MetadataChip(
                                     icon: Icons.local_hospital_outlined,
-                                    label: packet.district ?? 'Malnad PHC',
+                                    label: packet.district ?? 'Chiguru PHC',
                                   ),
                                   _MetadataChip(
                                     icon: Icons.sensors_rounded,

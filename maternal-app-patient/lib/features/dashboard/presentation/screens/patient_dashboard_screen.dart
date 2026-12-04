@@ -10,7 +10,6 @@ import 'package:chiguru_app_interface/features/digital_twin/presentation/widgets
 import 'package:chiguru_app_interface/features/metabolic_tracker/presentation/screens/metabolic_tracker_screen.dart';
 import 'package:chiguru_app_interface/features/referral_tracker/presentation/screens/referral_tracker_screen.dart';
 import 'package:chiguru_app_interface/features/voice_triage/presentation/widgets/voice_triage_sheet.dart';
-import 'package:chiguru_app_interface/features/medmesh/patient_app/presentation/screens/home_screen.dart' as medmesh_app;
 
 class PatientDashboardScreen extends StatelessWidget {
   const PatientDashboardScreen({super.key});
@@ -64,7 +63,7 @@ class PatientDashboardScreen extends StatelessWidget {
             const DigitalTwinDashboardCard(),
             const SizedBox(height: 16),
             UnifiedCard(
-              title: 'Malnad 108 Referral & RCH Slip',
+              title: 'Chiguru 108 Referral & RCH Slip',
               description:
                   'Live ambulance ETA with Agumbe/Tunga monsoon hazards, doctor transfer orders, and official RCH handover slip.',
               icon: Icons.airport_shuttle_rounded,
@@ -83,7 +82,7 @@ class PatientDashboardScreen extends StatelessWidget {
             UnifiedCard(
               title: 'DIPSI GDM & Thyroid Tracker',
               description:
-                  'Track fasting (<95) & 2h postprandial (<120 mg/dL) glucose, TSH, and Malnad low-GI ragi/millet meal plans.',
+                  'Track fasting (<95) & 2h postprandial (<120 mg/dL) glucose, TSH, and Chiguru low-GI ragi/millet meal plans.',
               icon: Icons.water_drop_rounded,
               buttonText: 'Open Metabolic Tracker',
               onTap: () {
@@ -95,27 +94,6 @@ class PatientDashboardScreen extends StatelessWidget {
                 );
               },
               cardType: CardType.action,
-            ),
-            const SizedBox(height: 16),
-            UnifiedCard(
-              title: 'MedMesh Offline P2P Mesh',
-              description:
-                  'Decentralized Bluetooth LE emergency network. Active offline relay for rural maternal emergency alerts.',
-              icon: Icons.wifi_tethering_rounded,
-              isLoading: false,
-              dataWidgets: const [
-                DataChip(label: 'P2P Mesh Node', value: 'Active'),
-                DataChip(label: 'Network Type', value: 'Bluetooth LE'),
-              ],
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const medmesh_app.HomeScreen(),
-                  ),
-                );
-              },
-              cardType: CardType.monitoring,
             ),
             const SizedBox(height: 16),
             UnifiedCard(

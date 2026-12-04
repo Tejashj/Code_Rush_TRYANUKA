@@ -24,7 +24,7 @@ class PatientLoginScreen extends StatefulWidget {
 class _PatientLoginScreenState extends State<PatientLoginScreen> {
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController(text: '+911234567893');
-  final _districtController = TextEditingController(text: 'malnad');
+  final _districtController = TextEditingController(text: 'chiguru');
   final _smsCodeController = TextEditingController(text: '111111');
   final _formKey = GlobalKey<FormState>();
 
@@ -177,7 +177,7 @@ class _PatientLoginScreenState extends State<PatientLoginScreen> {
           label: 'District / Block',
           controller: _districtController,
           prefixIcon: Icons.location_city_outlined,
-          hintText: 'e.g. malnad, chikkamagaluru',
+          hintText: 'e.g. chiguru, chikkamagaluru',
         ),
         const SizedBox(height: 28),
         AuthPrimaryButton(

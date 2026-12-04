@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// Regional Malnad PHC/FRU drug stockout and high-risk patient stress entry.
+/// Regional Chiguru PHC/FRU drug stockout and high-risk patient stress entry.
 class PhcStockoutHeatmapEntry extends Equatable {
   final String facilityId;
   final String facilityName;

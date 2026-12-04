@@ -116,7 +116,7 @@ def test_trimester_aware_prenatal_yoga_contraindication_filtering():
     assert "Safe Prenatal Yoga" in t2_resp.json()["agent_response"]
 
 
-def test_nutrition_malnad_and_welfare_schemes_specialists():
+def test_nutrition_chiguru_and_welfare_schemes_specialists():
     nutri_resp = client.post(
         "/api/v1/agents/chat",
         json={
@@ -124,7 +124,7 @@ def test_nutrition_malnad_and_welfare_schemes_specialists():
             "session_id": "sess_n1",
             "user_query": "What should I eat for gestational diabetes?",
             "language": "en",
-            "agent_persona": "nutrition_malnad",
+            "agent_persona": "nutrition_chiguru",
             "gestational_week": 26,
             "active_conditions": ["gdm"],
         },

@@ -26,7 +26,7 @@ class _MetabolicTrackerScreenState extends State<MetabolicTrackerScreen> {
   List<MetabolicGlycemicLog> _logs = [];
 
   String get _patientId =>
-      LocalAuthService.effectivePatientId ?? 'pat_malnad_001';
+      LocalAuthService.effectivePatientId ?? 'pat_chiguru_001';
 
   @override
   void initState() {
@@ -138,7 +138,7 @@ class _MetabolicTrackerScreenState extends State<MetabolicTrackerScreen> {
             const SizedBox(height: 16),
             _buildInputCard(),
             const SizedBox(height: 16),
-            _buildMalnadDietGuidanceCard(),
+            _buildChiguruDietGuidanceCard(),
             const SizedBox(height: 16),
             const Text(
               'Recent Glycemic & Thyroid Logs',
@@ -175,7 +175,7 @@ class _MetabolicTrackerScreenState extends State<MetabolicTrackerScreen> {
             : (latest != null &&
                     latest.gdmRiskTier == GdmRiskTier.gdmInsulinReview)
                 ? 'Elevated glycemic spike synced to PHC doctor. Awaiting insulin / MNT titration order.'
-                : 'Follow Malnad low-GI ragi & millet meal plan and log 2-hour post-meal glucose.';
+                : 'Follow Chiguru low-GI ragi & millet meal plan and log 2-hour post-meal glucose.';
 
         final bannerColor = hasCloudOrder
             ? Colors.indigo.shade700
@@ -479,7 +479,7 @@ class _MetabolicTrackerScreenState extends State<MetabolicTrackerScreen> {
     );
   }
 
-  Widget _buildMalnadDietGuidanceCard() {
+  Widget _buildChiguruDietGuidanceCard() {
     return Card(
       color: AppColors.accentLight,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -493,7 +493,7 @@ class _MetabolicTrackerScreenState extends State<MetabolicTrackerScreen> {
                 Icon(Icons.restaurant_menu_rounded, color: AppColors.accent),
                 SizedBox(width: 8),
                 Text(
-                  'Malnad Low-GI Diet Guidance (MNT)',
+                  'Chiguru Low-GI Diet Guidance (MNT)',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: AppColors.primary,

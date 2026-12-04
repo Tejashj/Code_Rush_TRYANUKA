@@ -33,7 +33,7 @@ def handle_mental_health_epds(
     return responses.get(language, responses["en"])
 
 
-def handle_nutrition_malnad(
+def handle_nutrition_chiguru(
     query: str,
     language: str,
     gestational_week: int,
@@ -54,7 +54,7 @@ def handle_nutrition_malnad(
                 "सहजन के पत्ते (मोरिंगा) और हरी पत्तेदार सब्जियां छोटे-छोटे भोजन में लें। गुड़ और मीठे पेय से बचें।"
             ),
             "en": (
-                f"Trimester {trimester} DIPSI GDM Low-GI Malnad Plan: Swap polished white rice for portioned ragi mudde, "
+                f"Trimester {trimester} DIPSI GDM Low-GI Chiguru Plan: Swap polished white rice for portioned ragi mudde, "
                 "horse gram (huruli) saaru, moringa/drumstick leaves, and sautéed leafy greens across 5–6 small meals. "
                 "Avoid jaggery/sweetened drinks and pair iron-rich greens with lemon."
             ),
@@ -71,7 +71,7 @@ def handle_nutrition_malnad(
             "कुल्थी दाल, हरी पत्तेदार सब्जियां और सीमित मात्रा में गुड़ नींबू के साथ लें। रोज़ाना IFA और कैल्शियम की गोलियां समय पर लें।"
         ),
         "en": (
-            f"Trimester {trimester} Malnad Nutrition Plan: Include ragi mudde (calcium), moringa/drumstick leaves & leafy greens "
+            f"Trimester {trimester} Chiguru Nutrition Plan: Include ragi mudde (calcium), moringa/drumstick leaves & leafy greens "
             "(iron/folate), horse gram (protein), and moderate jaggery with vitamin-C-rich lemon to boost iron absorption. "
             "Continue daily IFA and calcium tablets."
         ),
@@ -213,7 +213,7 @@ def handle_welfare_schemes(
 
 SPECIALIST_HANDLERS = {
     "mental_health_epds": handle_mental_health_epds,
-    "nutrition_malnad": handle_nutrition_malnad,
+    "nutrition_chiguru": handle_nutrition_chiguru,
     "prenatal_yoga": handle_prenatal_yoga,
     "medication_explainer": handle_medication_explainer,
     "lactation_postpartum": handle_lactation_postpartum,

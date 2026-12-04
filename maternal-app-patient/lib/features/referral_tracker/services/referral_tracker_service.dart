@@ -3,7 +3,7 @@ import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
 import 'package:chiguru_app_interface/core/services/supabase_service.dart';
 import 'package:chiguru_shared/chiguru_shared.dart';
 
-/// Feature #11: Malnad Monsoon Referral, 108 Ambulance Live Tracker & RCH Slip.
+/// Feature #11: Chiguru Monsoon Referral, 108 Ambulance Live Tracker & RCH Slip.
 class ReferralTrackerService {
   static final ReferralTrackerService instance = ReferralTrackerService._();
   ReferralTrackerService._();
@@ -23,7 +23,7 @@ class ReferralTrackerService {
     return remaining < 1 ? 1 : remaining;
   }
 
-  /// Watches live Supabase `ambulance_dispatches` with offline Malnad fallback.
+  /// Watches live Supabase `ambulance_dispatches` with offline Chiguru fallback.
   Stream<List<AmbulanceDispatchPlan>> watchDispatches(String patientId) async* {
     final initial =
         await SupabaseClinicalSyncService.instance.fetchAmbulanceDispatches(patientId);
@@ -41,7 +41,7 @@ class ReferralTrackerService {
     }
   }
 
-  /// Watches live Supabase `clinical_referral_packets` with offline Malnad fallback.
+  /// Watches live Supabase `clinical_referral_packets` with offline Chiguru fallback.
   Stream<List<ClinicalReferralPacket>> watchReferralPackets(
     String patientId,
   ) async* {
@@ -71,7 +71,7 @@ class ReferralTrackerService {
 
   AmbulanceDispatchPlan _seedDispatch(String patientId) {
     return AmbulanceDispatchPlan(
-      id: 'disp_malnad_${patientId}_1',
+      id: 'disp_chiguru_${patientId}_1',
       patientId: patientId,
       alertId: 'alert_p1_$patientId',
       createdAt: DateTime.now().toUtc().subtract(const Duration(minutes: 6)),
@@ -109,7 +109,7 @@ class ReferralTrackerService {
         'Monsoon Ghat Route',
         'RCH Priority Transfer',
       ],
-      transportPlanId: 'disp_malnad_${patientId}_1',
+      transportPlanId: 'disp_chiguru_${patientId}_1',
       generatedAt: DateTime.now().toUtc().subtract(const Duration(minutes: 8)),
       authorizedDoctorName: 'Dr. Ananya Rao (OBG, Thirthahalli PHC)',
     );

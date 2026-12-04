@@ -7,10 +7,10 @@ import '../../cohort/models/cohort_patient_summary.dart';
 import '../../cohort/providers/cohort_providers.dart';
 import '../../postnatal_audit/providers/postnatal_audit_providers.dart';
 import '../../pph_console/providers/pph_providers.dart';
-import '../services/malnad_referral_router_service.dart';
+import '../services/chiguru_referral_router_service.dart';
 
-final malnadReferralRouterProvider = Provider<MalnadReferralRouterService>((ref) {
-  return const MalnadReferralRouterService();
+final chiguruReferralRouterProvider = Provider<ChiguruReferralRouterService>((ref) {
+  return const ChiguruReferralRouterService();
 });
 
 final facilityReadinessRealtimeProvider = StreamProvider<String>((ref) {
@@ -27,7 +27,7 @@ final facilityReadinessProvider =
   ref.watch(facilityReadinessRealtimeProvider);
   final supabase = ref.watch(supabaseDesktopServiceProvider);
   final remote = await supabase.fetchFacilityReadiness();
-  return remote.isNotEmpty ? remote : DemoClinicalSeed.malnadFacilities();
+  return remote.isNotEmpty ? remote : DemoClinicalSeed.chiguruFacilities();
 });
 
 class ReferralDispatchItem {
@@ -52,7 +52,7 @@ class ReferralDispatchNotifier
 
   Future<void> refresh() async {
     try {
-      final router = _ref.read(malnadReferralRouterProvider);
+      final router = _ref.read(chiguruReferralRouterProvider);
       final facilities = await _ref.read(facilityReadinessProvider.future);
       final cohort = await _ref.read(cohortRegistryProvider.future);
       final supabase = _ref.read(supabaseDesktopServiceProvider);

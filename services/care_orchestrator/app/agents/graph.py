@@ -43,7 +43,7 @@ def _infer_persona(query: str, requested: Optional[str]) -> AgentPersona:
     if any(k in q for k in ("yoga", "stretch", "pranayama", "breathing", "ಯೋಗ", "योग")):
         return "prenatal_yoga"
     if any(k in q for k in ("food", "diet", "nutrition", "ragi", "moringa", "iron", "gdm", "dipsi", "ಆಹಾರ", "ರಾಗಿ", "पोषण")):
-        return "nutrition_malnad"
+        return "nutrition_chiguru"
     if any(k in q for k in ("stress", "sad", "depress", "sleep", "mood", "epds", "anxiety", "ಒತ್ತಡ", "ಮನಸ್ಸು", "तनाव")):
         return "mental_health_epds"
     if any(k in q for k in ("thayi", "pmmvy", "jsy", "108", "nagu", "scheme", "welfare", "ಯೋಜನೆ", "योजना")):

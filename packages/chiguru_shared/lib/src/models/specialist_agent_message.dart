@@ -5,7 +5,7 @@ class SpecialistAgentMessage extends Equatable {
   final String id;
   final String patientId;
   final String sessionId;
-  final String agentPersona; // mental_health_epds | nutrition_malnad | prenatal_yoga | medication_explainer | lactation_postpartum | welfare_schemes
+  final String agentPersona; // mental_health_epds | nutrition_chiguru | prenatal_yoga | medication_explainer | lactation_postpartum | welfare_schemes
   final String language; // kn | hi | en
   final String userQuery;
   final String agentResponse;

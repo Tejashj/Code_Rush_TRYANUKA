@@ -65,7 +65,7 @@ class AshaFieldVisitLog extends Equatable {
       patientId: (json['patient_id'] ?? json['patientId'] ?? '').toString(),
       patientName:
           (json['patient_name'] ?? json['patientName'] ?? 'Mother').toString(),
-      village: (json['village'] ?? 'Malnad Hamlet').toString(),
+      village: (json['village'] ?? 'Chiguru Hamlet').toString(),
       visitedAt: DateTime.tryParse(
             (json['visited_at'] ?? json['visitedAt'] ?? '').toString(),
           ) ??

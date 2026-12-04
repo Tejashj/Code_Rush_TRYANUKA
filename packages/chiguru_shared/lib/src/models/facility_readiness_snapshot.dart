@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'ambulance_dispatch_plan.dart';
 
 /// Live bed, NICU warmer, O-Negative blood stock, and MgSO4 readiness snapshot
-/// for a Malnad PHC, CHC-FRU, or District Tertiary Hospital.
+/// for a Chiguru PHC, CHC-FRU, or District Tertiary Hospital.
 class FacilityReadinessSnapshot extends Equatable {
   final String facilityId;
   final String facilityName;

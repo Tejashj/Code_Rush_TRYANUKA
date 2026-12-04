@@ -21,7 +21,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 ///   Realtime + Cloud Firestore live_alerts / dispatch_acks / doctor_instructions.
 /// - When offline, it reads strictly from the previously synced local cache.
 /// - [seedLiveCohortToCloudDb] is an explicit Judge/Admin action that pushes
-///   longitudinal Malnad records into Supabase and Cloud Firestore.
+///   longitudinal Chiguru records into Supabase and Cloud Firestore.
 class DemoCohortBootstrapper {
   DemoCohortBootstrapper._();
 

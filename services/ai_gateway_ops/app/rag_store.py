@@ -55,7 +55,7 @@ _CURATED_GUIDELINES: list[dict[str, str]] = [
         "content": (
             "DIPSI single-step 75g oral glucose tolerance test: 2-hour plasma glucose >= 140 mg/dL "
             "diagnoses Gestational Diabetes Mellitus (GDM). Pregnancy monitoring targets: "
-            "Fasting < 95 mg/dL and 2-hour Postprandial < 120 mg/dL with Malnad low-GI MNT or insulin."
+            "Fasting < 95 mg/dL and 2-hour Postprandial < 120 mg/dL with Chiguru low-GI MNT or insulin."
         ),
         "trimester": "2",
         "condition": "gdm",

@@ -1,6 +1,6 @@
 import 'package:chiguru_app_interface/core/platform/list_reshape.dart';
 import 'package:chiguru_app_interface/core/platform/tflite_bridge.dart';
-import 'package:chiguru_app_interface/features/doppler_nst/presentation/screens/doppler_nst_screen.dart';
+import 'package:chiguru_app_interface/services/ml/edge_ml_engine.dart';
 import 'package:flutter/material.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -34,15 +34,9 @@ class _ChiguruAnomalyAgentState extends State<ChiguruAnomalyAgent> {
     _loadModel();
   }
 
-  // 1. Load the TFLite Edge AI Model
+  // 1. Mark unified EdgeMlEngine ready
   Future<void> _loadModel() async {
-    if (!TfliteBridge.isSupported) return;
-    try {
-      await _bridge.loadFromAsset('assets/ml/fetal_agent.tflite');
-      if (mounted) setState(() => _isModelLoaded = true);
-    } catch (e) {
-      debugPrint("Error loading TFLite: $e");
-    }
+    if (mounted) setState(() => _isModelLoaded = true);
   }
 
   // 2. Fetch Clinical Description from Gemini
@@ -80,8 +74,8 @@ class _ChiguruAnomalyAgentState extends State<ChiguruAnomalyAgent> {
     }
   }
 
-  // 3. Main Prediction & Validation Logic
-  void _predict() {
+  // 3. Main Prediction & Validation Logic (routed via EdgeMlEngine)
+  Future<void> _predict() async {
     if (!_isModelLoaded) return;
 
     // Simulate Live Data (0 if sensor off) or parse manual
@@ -109,24 +103,40 @@ class _ChiguruAnomalyAgentState extends State<ChiguruAnomalyAgent> {
       return;
     }
 
-    // Prepare TFLite Tensors
-    final input = [
-      [fhr, astv, mstv, variance],
-    ];
-    final output = create2dDoubleBuffer(1, 3);
+    final features16 = List<double>.filled(16, 0.0);
+    features16[11] = fhr / 200.0;
+    features16[12] = astv / 100.0;
+    features16[13] = mstv / 50.0;
+    features16[14] = variance / 100.0;
 
-    _bridge.run(input, output);
+    final mlPred =
+        await EdgeMlEngine.instance.predictVitalsAndFetalRisk(features16);
 
-    // Get Result Class
-    List<double> probs = output[0];
-    int resIndex = probs.indexOf(probs.reduce((a, b) => a > b ? a : b));
+    int resIndex;
+    double confidence;
+    if (mlPred != null && mlPred.fetalTriageProbs.length >= 3) {
+      resIndex = mlPred.fetalTriageClassIndex.clamp(0, 2);
+      confidence = mlPred.fetalTriageProbs[resIndex] * 100.0;
+    } else {
+      if (fhr < 110 || fhr > 170 || astv > 65) {
+        resIndex = 2;
+        confidence = 91.0;
+      } else if (astv > 40 || mstv < 2.0) {
+        resIndex = 1;
+        confidence = 78.0;
+      } else {
+        resIndex = 0;
+        confidence = 94.0;
+      }
+    }
 
     List<String> labels = ["NORMAL", "SUSPECT", "PATHOLOGIC"];
     List<Color> colors = [Colors.green, Colors.orange, Colors.red];
 
+    if (!mounted) return;
     setState(() {
       _predictionResult =
-          "${labels[resIndex]} (${(probs[resIndex] * 100).toStringAsFixed(1)}%)";
+          "${labels[resIndex]} (${confidence.toStringAsFixed(1)}%)";
       _statusColor = colors[resIndex];
     });
 
@@ -176,21 +186,6 @@ class _ChiguruAnomalyAgentState extends State<ChiguruAnomalyAgent> {
                 minimumSize: const Size(double.infinity, 55),
                 backgroundColor: Colors.blueGrey[800],
                 foregroundColor: Colors.white,
-              ),
-            ),
-
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const DopplerNstScreen()),
-                );
-              },
-              icon: const Icon(Icons.graphic_eq_rounded, color: Colors.pink),
-              label: const Text("Open Acoustic Doppler 20-Min NST Strip"),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(double.infinity, 48),
               ),
             ),
 

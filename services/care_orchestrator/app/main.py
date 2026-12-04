@@ -16,7 +16,7 @@ app = FastAPI(
     title="Chiguru Care Orchestrator API",
     description=(
         "Multi-Agent Maternal Specialist Concierge, Clinical Bookings, "
-        "Immunization/Welfare Sync & Regional Malnad PHC Stockout/Heatmap Microservice."
+        "Immunization/Welfare Sync & Regional Chiguru PHC Stockout/Heatmap Microservice."
     ),
     version="0.1.0",
     docs_url="/docs",

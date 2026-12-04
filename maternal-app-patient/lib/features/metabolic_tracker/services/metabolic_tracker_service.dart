@@ -57,13 +57,13 @@ class MetabolicTrackerService {
   bool isTshElevated(double? tshMiuL) =>
       tshMiuL != null && tshMiuL >= pregnancyTshUpperMiuL;
 
-  /// Returns cached history for [patientId], seeding realistic Malnad baseline
+  /// Returns cached history for [patientId], seeding realistic Chiguru baseline
   /// trends if none exist yet so charts render immediately offline.
   List<MetabolicGlycemicLog> getHistory(String patientId) {
     return List.unmodifiable(
       _historyByPatient.putIfAbsent(
         patientId,
-        () => _seedMalnadHistory(patientId),
+        () => _seedChiguruHistory(patientId),
       ),
     );
   }
@@ -108,7 +108,7 @@ class MetabolicTrackerService {
     bool updateDigitalTwin = true,
   }) async {
     final resolvedPatientId =
-        patientId ?? LocalAuthService.effectivePatientId ?? 'pat_malnad_001';
+        patientId ?? LocalAuthService.effectivePatientId ?? 'pat_chiguru_001';
     final tier = classifyGdmRisk(
       fastingGlucoseMgDl: fastingGlucoseMgDl,
       postprandial1hMgDl: postprandial1hMgDl,
@@ -136,7 +136,7 @@ class MetabolicTrackerService {
 
     final list = _historyByPatient.putIfAbsent(
       resolvedPatientId,
-      () => _seedMalnadHistory(resolvedPatientId),
+      () => _seedChiguruHistory(resolvedPatientId),
     );
     list.insert(0, log);
 
@@ -191,7 +191,7 @@ class MetabolicTrackerService {
     );
   }
 
-  List<MetabolicGlycemicLog> _seedMalnadHistory(String patientId) {
+  List<MetabolicGlycemicLog> _seedChiguruHistory(String patientId) {
     final now = DateTime.now().toUtc();
     return [
       MetabolicGlycemicLog(

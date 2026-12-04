@@ -4,6 +4,7 @@ import 'package:chiguru_app_interface/core/constants/app_colors.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
 import 'package:chiguru_app_interface/core/widgets/clinical_decision_support_banner.dart';
 import 'package:chiguru_app_interface/features/asha/presentation/widgets/asha_cohort_banner.dart';
+import 'package:chiguru_app_interface/features/digital_twin/services/user_digital_twin_repository.dart';
 import 'package:chiguru_app_interface/features/fetal_womb_twin/presentation/widgets/fetal_womb_3d_viewport.dart';
 import 'package:chiguru_app_interface/features/fetal_womb_twin/services/fetal_womb_twin_engine.dart';
 import 'package:chiguru_shared/chiguru_shared.dart';
@@ -20,6 +21,7 @@ class FetalWombTwinScreen extends StatefulWidget {
 
 class _FetalWombTwinScreenState extends State<FetalWombTwinScreen> {
   List<FetalWombTwinSnapshot> _timeline = [];
+  Fetal4DState? _fetal4DState;
   int _selectedIndex = 0;
   double _uterineOpacity = 0.35;
   bool _showHealthyGhost = false;
@@ -34,13 +36,32 @@ class _FetalWombTwinScreenState extends State<FetalWombTwinScreen> {
   @override
   void initState() {
     super.initState();
+    UserDigitalTwinRepository.instance.addListener(_onRepoUpdate);
+    UserDigitalTwinRepository.instance.bindUser(_patientId);
     _loadTimeline();
   }
 
   @override
   void dispose() {
+    UserDigitalTwinRepository.instance.removeListener(_onRepoUpdate);
     _playTimer?.cancel();
     super.dispose();
+  }
+
+  void _onRepoUpdate() {
+    if (!mounted) return;
+    final state = UserDigitalTwinRepository.instance.fetalStateFor(_patientId);
+    if (state != null && !_simulateTreatment) {
+      setState(() {
+        _fetal4DState = state;
+        if (state.timeline.isNotEmpty) {
+          _timeline = state.timeline;
+          _selectedIndex = state.timeline.length >= 2
+              ? state.timeline.length - 2
+              : (state.timeline.length - 1).clamp(0, 99);
+        }
+      });
+    }
   }
 
   Future<void> _loadTimeline() async {
@@ -102,6 +123,10 @@ class _FetalWombTwinScreenState extends State<FetalWombTwinScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const AshaCohortBanner(),
+                  if (_fetal4DState != null) ...[
+                    const SizedBox(height: 8),
+                    _buildUserSyncBadge(_fetal4DState!),
+                  ],
                   const SizedBox(height: 10),
                   FetalWomb3DViewport(
                     snapshot: snap,
@@ -119,6 +144,42 @@ class _FetalWombTwinScreenState extends State<FetalWombTwinScreen> {
                 ],
               ),
             ),
+    );
+  }
+
+  Widget _buildUserSyncBadge(Fetal4DState state) {
+    final synced = state.syncedWithUserRecord;
+    final color = synced ? AppColors.riskNormal : AppColors.riskWatch;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            synced ? Icons.verified_rounded : Icons.schedule_rounded,
+            size: 16,
+            color: color,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              '${synced ? "Synced with User Record" : "Gestational Baseline Reference"}  •  '
+              'W${state.gestationalWeek} • ${state.fetalPresentation} • '
+              'FHR ${state.fhrBpm.toStringAsFixed(0)} bpm • '
+              'Kicks ${state.kickRatePerHr.toStringAsFixed(1)}/hr',
+              style: const TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: AppColors.primary,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

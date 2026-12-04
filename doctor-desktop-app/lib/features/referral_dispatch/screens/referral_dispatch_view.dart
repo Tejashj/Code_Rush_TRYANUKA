@@ -32,7 +32,7 @@ class ReferralDispatchView extends ConsumerWidget {
               const SizedBox(width: 8),
               const Expanded(
                 child: Text(
-                  'Malnad PHC / CHC-FRU / Tertiary Bed, NICU, O-Neg Blood & MgSO4 Readiness Matrix',
+                  'Chiguru PHC / CHC-FRU / Tertiary Bed, NICU, O-Neg Blood & MgSO4 Readiness Matrix',
                   style: TextStyle(
                     fontSize: 15.5,
                     fontWeight: FontWeight.w800,
@@ -134,7 +134,7 @@ class ReferralDispatchView extends ConsumerWidget {
               SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Malnad Monsoon & Terrain-Aware 108 / PHC Ambulance Referral Queue',
+                  'Chiguru Monsoon & Terrain-Aware 108 / PHC Ambulance Referral Queue',
                   style: TextStyle(
                     fontSize: 15.5,
                     fontWeight: FontWeight.w800,

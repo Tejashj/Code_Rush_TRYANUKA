@@ -59,7 +59,7 @@ class SosAlarmBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'P0 CRITICAL SOS • ${alert.patientName} (${packet.district ?? 'Malnad PHC'})',
+                  'P0 CRITICAL SOS • ${alert.patientName} (${packet.district ?? 'Chiguru PHC'})',
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w800,

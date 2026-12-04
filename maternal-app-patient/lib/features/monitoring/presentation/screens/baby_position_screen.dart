@@ -44,7 +44,6 @@ class _BabyHeadClassifierState extends State<BabyHeadClassifier> {
       return;
     }
     try {
-      await _bridge.loadFromAsset('assets/ml/model_unquant.tflite');
       _labels = await _loadLabels('assets/ml/labels.txt');
       if (mounted) {
         setState(() {

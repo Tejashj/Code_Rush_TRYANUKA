@@ -71,7 +71,7 @@ void main() {
       expect(find.text('Live Cohort Card'), findsOneWidget);
       expect(find.text('P0 CRITICAL'), findsOneWidget);
       expect(find.text('Chiguru AI Clinical Suite'), findsOneWidget);
-      expect(find.text('13 Tools'), findsOneWidget);
+      expect(find.text('8 Tools'), findsOneWidget);
       expect(
         find.text(
             'Clinical Decision Support — Not an Independent Medical Diagnosis'),

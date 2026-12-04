@@ -1,41 +1,8 @@
-import 'package:chiguru_app_interface/features/doppler_nst/services/doppler_nst_analyzer_service.dart';
 import 'package:chiguru_app_interface/features/kick_contraction/services/kick_contraction_monitor_service.dart';
 import 'package:chiguru_shared/chiguru_shared.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('DopplerNstAnalyzerService', () {
-    test('separates fetal reactive acceleration from maternal whoosh', () async {
-      final env = DopplerNstAnalyzerService.generateSimulatedEnvelope(
-        scenario: 'reactive',
-      );
-      final res = await DopplerNstAnalyzerService.instance.analyzeEnvelope(
-        env,
-        patientId: 'mother_nst_1',
-        isSimulatedSource: true,
-      );
-
-      expect(res.baselineFhrBpm, inInclusiveRange(120.0, 165.0));
-      expect(res.accelerationsCount, greaterThanOrEqualTo(1));
-      expect(res.decelerationsCount, 0);
-      expect(res.nstClassification, NstClassification.reactive);
-    });
-
-    test('flags deceleration_alert on fetal bradycardia / late decel', () async {
-      final env = DopplerNstAnalyzerService.generateSimulatedEnvelope(
-        scenario: 'deceleration',
-      );
-      final res = await DopplerNstAnalyzerService.instance.analyzeEnvelope(
-        env,
-        patientId: 'mother_nst_2',
-        isSimulatedSource: true,
-      );
-
-      expect(res.nstClassification, NstClassification.decelerationAlert);
-      expect(res.baselineFhrBpm, lessThan(115.0));
-    });
-  });
-
   group('KickContractionMonitorService', () {
     test('distinguishes fetal kick, uterine contraction, and maternal walk', () async {
       final svc = KickContractionMonitorService.instance;

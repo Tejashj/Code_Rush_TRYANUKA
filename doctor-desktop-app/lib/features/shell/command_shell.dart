@@ -34,7 +34,7 @@ class _CommandShellState extends ConsumerState<CommandShell> {
     'Patient & ASHA Cohort Registry',
     'Patient Deep-Dive Inspector',
     'Anemia & Iron-Sucrose Referral Queue',
-    'Malnad Monsoon & Terrain Referral Dispatch',
+    'Chiguru Monsoon & Terrain Referral Dispatch',
     'District RCH / NHM Maternal Audit Analytics',
     'MedMesh PHC Gateway Status',
   ];

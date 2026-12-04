@@ -6,7 +6,7 @@
 --   3. Maternal Immunizations
 --   4. Welfare Schemes (Thayi Card, PMMVY, JSY, 108 Nagu-Magu)
 --   5. Multi-Agent Specialist Concierge Logs
---   6. Regional Malnad PHC Stockout & Risk Heatmap
+--   6. Regional Chiguru PHC Stockout & Risk Heatmap
 -- ============================================================================
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
@@ -86,7 +86,7 @@ CREATE TABLE IF NOT EXISTS public.specialist_agent_logs (
   agent_persona TEXT NOT NULL
     CHECK (agent_persona IN (
       'mental_health_epds',
-      'nutrition_malnad',
+      'nutrition_chiguru',
       'prenatal_yoga',
       'medication_explainer',
       'lactation_postpartum',
@@ -101,7 +101,7 @@ CREATE TABLE IF NOT EXISTS public.specialist_agent_logs (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 6. Regional Malnad PHC Stockout & Risk Heatmap
+-- 6. Regional Chiguru PHC Stockout & Risk Heatmap
 CREATE TABLE IF NOT EXISTS public.phc_stockout_heatmap (
   facility_id TEXT PRIMARY KEY,
   facility_name TEXT NOT NULL,

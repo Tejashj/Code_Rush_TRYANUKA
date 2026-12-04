@@ -6,7 +6,6 @@ import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
 import 'package:chiguru_app_interface/core/services/supabase_service.dart';
 import 'package:chiguru_app_interface/features/digital_twin/services/digital_twin_service.dart';
 import 'package:chiguru_app_interface/features/digital_twin/services/personal_baseline_engine.dart';
-import 'package:chiguru_app_interface/features/doppler_nst/services/doppler_nst_analyzer_service.dart';
 import 'package:chiguru_shared/chiguru_shared.dart';
 import 'package:flutter/foundation.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
@@ -77,12 +76,9 @@ class Teammate1Esp32Bridge {
   final ValueNotifier<bool> emulatorNotifier = ValueNotifier(false);
   final ValueNotifier<Esp32PulseFrame?> latestFrameNotifier =
       ValueNotifier(null);
-  final ValueNotifier<DopplerNstResult?> latestNstNotifier =
-      ValueNotifier(null);
   final ValueNotifier<int> offlinePendingCountNotifier = ValueNotifier(0);
 
   final List<Future<void> Function()> _pendingSyncActions = [];
-  final List<double> _dopplerBuffer = [];
 
   bool get isConnected => _isConnected;
   bool get isEmulatorActive => _emulatorActive;
@@ -190,10 +186,6 @@ class Teammate1Esp32Bridge {
       40,
       (i) => math.sin(2 * math.pi * (bpm / 60.0) * (i / 40.0)),
     );
-    final dopplerEnv = DopplerNstAnalyzerService.generateSimulatedEnvelope(
-      scenario: dopplerScenario,
-    );
-
     await parseAndRouteFrame({
       'patient_id': pid,
       'device_id': 'esp32_emulator_node',
@@ -201,14 +193,11 @@ class Teammate1Esp32Bridge {
       'rr_interval_ms': double.parse((60000.0 / bpm).toStringAsFixed(0)),
       'signal_quality': 0.94,
       'pulse_waveform': pulseWave,
-      'doppler_waveform': dopplerEnv,
-      'is_simulated_doppler': true,
     });
   }
 
   /// Parses an incoming Teammate 1 JSON frame and routes `bpm` to
-  /// [PersonalBaselineEngine] + [DigitalTwinService] and `doppler_waveform`
-  /// to [DopplerNstAnalyzerService].
+  /// [PersonalBaselineEngine] + [DigitalTwinService].
   Future<Esp32PulseFrame> parseAndRouteFrame(Map<String, dynamic> json) async {
     final frame = Esp32PulseFrame.fromJson(json);
     latestFrameNotifier.value = frame;
@@ -261,23 +250,6 @@ class Teammate1Esp32Bridge {
             hrAnomalyScore: hrScore,
             syncToCloud: false,
           ),
-        );
-      }
-    }
-
-    if (frame.dopplerWaveform.isNotEmpty) {
-      _dopplerBuffer.addAll(frame.dopplerWaveform);
-      if (_dopplerBuffer.length >= 200) {
-        final window = List<double>.from(_dopplerBuffer);
-        _dopplerBuffer.clear();
-        final nst = await DopplerNstAnalyzerService.instance.analyzeEnvelope(
-          window,
-          patientId: resolvedPid,
-          isSimulatedSource: frame.isSimulatedDoppler,
-        );
-        latestNstNotifier.value = nst;
-        enqueueOfflineTask(
-          () => DopplerNstAnalyzerService.instance.saveAndSync(nst),
         );
       }
     }

@@ -53,7 +53,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    // 1. Triage Queue is initial view with seeded Malnad alerts
+    // 1. Triage Queue is initial view with seeded Chiguru alerts
     expect(find.text('CHIGURU PHC'), findsOneWidget);
     expect(find.text('Kavitha Hegde'), findsWidgets);
     expect(find.text('Acknowledge P0'), findsOneWidget);
@@ -99,7 +99,7 @@ void main() {
     );
     expect(find.text('EPDS Postnatal Mental Health Trend'), findsOneWidget);
     expect(
-      find.text('Malnad Monsoon & Terrain Ambulance Dispatch'),
+      find.text('Chiguru Monsoon & Terrain Ambulance Dispatch'),
       findsOneWidget,
     );
     expect(
@@ -161,7 +161,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(
       find.text(
-        'Malnad PHC / CHC-FRU / Tertiary Bed, NICU, O-Neg Blood & MgSO4 Readiness Matrix',
+        'Chiguru PHC / CHC-FRU / Tertiary Bed, NICU, O-Neg Blood & MgSO4 Readiness Matrix',
       ),
       findsOneWidget,
     );
@@ -171,7 +171,7 @@ void main() {
     await tester.tap(find.text('RCH Audit'));
     await tester.pump(const Duration(milliseconds: 300));
     expect(
-      find.text('High-Risk Cohort Stratification Across Malnad'),
+      find.text('High-Risk Cohort Stratification Across Chiguru'),
       findsOneWidget,
     );
     expect(find.text('Export NHM Monthly Line-List CSV'), findsOneWidget);

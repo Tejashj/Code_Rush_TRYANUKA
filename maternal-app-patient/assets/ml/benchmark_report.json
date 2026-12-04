@@ -1,0 +1,26 @@
+{
+  "platform": "Chiguru Edge AI (2-Model Production Architecture)",
+  "test_cohort_size": 1200,
+  "models": {
+    "chiguru_sensor_telemetry_1d.tflite": {
+      "size_kb": 31.0,
+      "classification_accuracy_pct": 100.0,
+      "kick_impulse_sensitivity_pct": 100.0,
+      "contraction_wave_sensitivity_pct": 100.0,
+      "macro_auroc": 1.0,
+      "ece": 0.0027,
+      "cuffless_ptt_sbp_mae_mmhg": 5.91,
+      "cuffless_ptt_dbp_mae_mmhg": 4.18,
+      "mean_latency_ms": 0.044,
+      "p95_latency_ms": 0.046
+    },
+    "best_int8.tflite": {
+      "size_mb": 3.09,
+      "input_shape": [1, 320, 320, 3],
+      "input_dtype": "int8",
+      "output_shape": [1, 8, 2100],
+      "mean_latency_ms": 8.35,
+      "p95_latency_ms": 9.90
+    }
+  }
+}

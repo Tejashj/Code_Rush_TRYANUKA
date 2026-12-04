@@ -1,16 +1,10 @@
 import 'package:chiguru_app_interface/core/constants/app_colors.dart';
-import 'package:chiguru_app_interface/features/anemia_screener/presentation/screens/anemia_screener_screen.dart';
-import 'package:chiguru_app_interface/features/blood_loss_screener/presentation/screens/blood_loss_screener_screen.dart';
-import 'package:chiguru_app_interface/features/camera_ppg/presentation/screens/camera_ppg_screen.dart';
 import 'package:chiguru_app_interface/features/cuffless_ptt/presentation/screens/cuffless_ptt_screen.dart';
 import 'package:chiguru_app_interface/features/demo_hub/presentation/screens/judge_demo_control_screen.dart';
 import 'package:chiguru_app_interface/features/digital_twin/presentation/screens/digital_twin_detail_screen.dart';
-import 'package:chiguru_app_interface/features/doppler_nst/presentation/screens/doppler_nst_screen.dart';
 import 'package:chiguru_app_interface/features/fetal_womb_twin/presentation/screens/fetal_womb_twin_screen.dart';
 import 'package:chiguru_app_interface/features/kick_contraction/presentation/screens/kick_contraction_screen.dart';
 import 'package:chiguru_app_interface/features/metabolic_tracker/presentation/screens/metabolic_tracker_screen.dart';
-import 'package:chiguru_app_interface/features/postnatal_vision/presentation/screens/postnatal_vision_screener_screen.dart';
-import 'package:chiguru_app_interface/features/pph_shock/presentation/screens/pph_shock_monitor_screen.dart';
 import 'package:chiguru_app_interface/features/referral_tracker/presentation/screens/referral_tracker_screen.dart';
 import 'package:chiguru_app_interface/features/voice_triage/presentation/widgets/voice_triage_sheet.dart';
 import 'package:flutter/material.dart';
@@ -45,27 +39,6 @@ class ClinicalSuiteQuickGrid extends StatelessWidget {
         onTap: () => showVoiceTriageSheet(context),
       ),
       _SuiteToolItem(
-        title: 'Anemia CV',
-        subtitle: 'Hb Screener',
-        icon: Icons.visibility_outlined,
-        color: const Color(0xFFDC2626),
-        onTap: () => _push(context, const AnemiaScreenerScreen()),
-      ),
-      _SuiteToolItem(
-        title: 'Finger PPG',
-        subtitle: 'HR / SpO2',
-        icon: Icons.fingerprint_rounded,
-        color: const Color(0xFFE11D48),
-        onTap: () => _push(context, const CameraPpgScreen()),
-      ),
-      _SuiteToolItem(
-        title: 'Doppler NST',
-        subtitle: 'FHR & STV',
-        icon: Icons.graphic_eq_rounded,
-        color: const Color(0xFF7C3AED),
-        onTap: () => _push(context, const DopplerNstScreen()),
-      ),
-      _SuiteToolItem(
         title: 'Kick & Labor',
         subtitle: 'Contractions',
         icon: Icons.child_friendly_outlined,
@@ -73,25 +46,11 @@ class ClinicalSuiteQuickGrid extends StatelessWidget {
         onTap: () => _push(context, const KickContractionScreen()),
       ),
       _SuiteToolItem(
-        title: 'PPH & Pad Loss',
-        subtitle: 'Shock / mL',
-        icon: Icons.bloodtype_outlined,
-        color: const Color(0xFFB91C1C),
-        onTap: () => _showPphPicker(context),
-      ),
-      _SuiteToolItem(
         title: 'Cuffless PTT',
         subtitle: 'Pulse BP',
         icon: Icons.monitor_heart_outlined,
         color: const Color(0xFF2563EB),
         onTap: () => _push(context, const CufflessPttScreen()),
-      ),
-      _SuiteToolItem(
-        title: 'Jaundice & Wound',
-        subtitle: 'Postnatal CV',
-        icon: Icons.healing_outlined,
-        color: const Color(0xFFD97706),
-        onTap: () => _push(context, const PostnatalVisionScreenerScreen()),
       ),
       _SuiteToolItem(
         title: 'DIPSI & Thyroid',
@@ -159,7 +118,7 @@ class ClinicalSuiteQuickGrid extends StatelessWidget {
                 ),
               ),
               Text(
-                '13 Tools',
+                '8 Tools',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -229,50 +188,6 @@ class ClinicalSuiteQuickGrid extends StatelessWidget {
 
   static void _push(BuildContext context, Widget screen) {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
-  }
-
-  static void _showPphPicker(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Postpartum Hemorrhage (PPH) Suite',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 10),
-              ListTile(
-                leading: const Icon(Icons.favorite_border, color: Colors.red),
-                title: const Text('PPH Compensatory Reserve Monitor'),
-                subtitle: const Text('Shock index & occult vasoconstriction'),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _push(context, const PphShockMonitorScreen());
-                },
-              ),
-              ListTile(
-                leading:
-                    const Icon(Icons.water_drop_outlined, color: Colors.red),
-                title: const Text('Gravimetric Pad Blood Loss Screener'),
-                subtitle: const Text('Calibrated 24h mL & lochia staging'),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _push(context, const BloodLossScreenerScreen());
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }
 

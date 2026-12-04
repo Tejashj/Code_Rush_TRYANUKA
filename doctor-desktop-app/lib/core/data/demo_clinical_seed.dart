@@ -5,7 +5,7 @@ import '../../features/digital_twin_inspector/models/hr_anomaly_alert.dart';
 import '../../features/gateway/models/medmesh_gateway_models.dart';
 import '../../features/triage/models/triage_alert_item.dart';
 
-/// Deterministic Malnad PHC clinical fallback dataset used when Supabase/Firebase
+/// Deterministic Chiguru PHC clinical fallback dataset used when Supabase/Firebase
 /// are offline or unconfigured, ensuring immediate desktop triage readiness.
 abstract final class DemoClinicalSeed {
   static final DateTime _baseNow = DateTime.now().toUtc();
@@ -1382,7 +1382,7 @@ abstract final class DemoClinicalSeed {
     };
   }
 
-  static List<FacilityReadinessSnapshot> malnadFacilities() {
+  static List<FacilityReadinessSnapshot> chiguruFacilities() {
     return [
       FacilityReadinessSnapshot(
         facilityId: 'fac-thirthahalli-phc',
@@ -1436,7 +1436,7 @@ abstract final class DemoClinicalSeed {
   }
 
   static Map<String, ({MonsoonHazardLevel hazard, int baseEtaMin, String routeNote})>
-      malnadRouteHazards() {
+      chiguruRouteHazards() {
     return {
       'Sringeri PHC': (
         hazard: MonsoonHazardLevel.bridgeSubmerged,

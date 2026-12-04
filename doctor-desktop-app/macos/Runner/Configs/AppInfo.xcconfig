@@ -8,7 +8,7 @@
 PRODUCT_NAME = chiguru_doctor_desktop
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = in.malnad.chiguru.chiguruDoctorDesktop
+PRODUCT_BUNDLE_IDENTIFIER = in.chiguru.chiguru.chiguruDoctorDesktop
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 in.malnad.chiguru. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 in.chiguru.chiguru. All rights reserved.

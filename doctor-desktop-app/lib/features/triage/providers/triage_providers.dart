@@ -184,7 +184,7 @@ class TriageAlertsNotifier extends StateNotifier<AsyncValue<List<TriageAlertItem
     final patient = _profileIndex[item.patientId];
     final result = await _firebase.sendFcmNotification(
       deviceToken: patient?.fcmToken,
-      topic: 'phc_${(item.packet.district ?? 'malnad').toLowerCase().replaceAll(' ', '_')}',
+      topic: 'phc_${(item.packet.district ?? 'chiguru').toLowerCase().replaceAll(' ', '_')}',
       targetLabel: '${item.patientName} & ${item.ashaWorkerName ?? 'ASHA Worker'}',
       title: 'PHC Doctor Response (${item.priorityTier})',
       body:

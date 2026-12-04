@@ -1,7 +1,7 @@
 import 'package:chiguru_shared/chiguru_shared.dart';
 import 'package:flutter/material.dart';
 
-/// High-contrast dark-mode clinical design system for the Malnad PHC
+/// High-contrast dark-mode clinical design system for the Chiguru PHC
 /// Doctor Command Center.
 abstract final class ClinicalTheme {
   static const Color bgCanvas = ChiguruTheme.surfaceDark;

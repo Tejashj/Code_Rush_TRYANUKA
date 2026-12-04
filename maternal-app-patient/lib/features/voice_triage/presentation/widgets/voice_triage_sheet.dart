@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:chiguru_app_interface/core/constants/app_colors.dart';
 import 'package:chiguru_app_interface/core/services/firebase_sync_service.dart';
 import 'package:chiguru_app_interface/core/services/local_auth_service.dart';
-import 'package:chiguru_app_interface/core/services/medmesh_integration_service.dart';
 import 'package:chiguru_app_interface/core/services/supabase_service.dart';
 import 'package:chiguru_app_interface/features/subjective_vitals/core/bridge/biometric_stream_manager.dart';
 import 'package:chiguru_app_interface/features/subjective_vitals/core/database/schemas.dart';
@@ -220,12 +219,6 @@ class _VoiceTriageSheetState extends State<VoiceTriageSheet>
         recordedAt: result.recordedAt,
       );
       unawaited(FirebaseSyncService.instance.broadcastLiveAlert(packet));
-      unawaited(
-        MedMeshIntegrationService.instance.sendOfflineSosAlert(
-          alertType: 'VOICE_TRIAGE_P0_SOS',
-          message: result.transcript,
-        ),
-      );
     }
 
     if (!mounted) return;
@@ -445,7 +438,7 @@ class _VoiceTriageSheetState extends State<VoiceTriageSheet>
                     if (parsed.triggeredSos) ...[
                       const SizedBox(height: 6),
                       Text(
-                        'RED FLAG DETECTED: Saving will trigger automatic MedMesh + Firebase P0 SOS escalation.',
+                        'RED FLAG DETECTED: Saving will trigger automatic Cloud P0 SOS escalation.',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,

@@ -1,4 +1,4 @@
-"""Regional Malnad PHC Stockout & Risk Heatmap Aggregator API."""
+"""Regional Chiguru PHC Stockout & Risk Heatmap Aggregator API."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from app.schemas import PhcInventoryUpdate, PhcStockoutHeatmapEntryOut
 
 router = APIRouter(prefix="/api/v1/operations", tags=["operations-heatmap"])
 
-DEFAULT_MALNAD_FACILITIES: list[dict] = [
+DEFAULT_CHIGURU_FACILITIES: list[dict] = [
     {
         "facility_id": "phc_thirthahalli",
         "facility_name": "Thirthahalli PHC",
@@ -100,7 +100,7 @@ def _ensure_seeded_facilities() -> None:
     if store.phc_facilities:
         return
     now_iso = datetime.now(timezone.utc).isoformat()
-    for fac in DEFAULT_MALNAD_FACILITIES:
+    for fac in DEFAULT_CHIGURU_FACILITIES:
         score = compute_composite_stress_score(
             active_high_risk_count=fac["active_high_risk_count"],
             iron_folate_stock_status=fac["iron_folate_stock_status"],
@@ -117,7 +117,7 @@ def _ensure_seeded_facilities() -> None:
 
 @router.get("/phc-heatmap", response_model=list[PhcStockoutHeatmapEntryOut])
 async def get_phc_heatmap() -> list[PhcStockoutHeatmapEntryOut]:
-    """Return regional Malnad PHC/FRU stockout & high-risk stress heatmap."""
+    """Return regional Chiguru PHC/FRU stockout & high-risk stress heatmap."""
     _ensure_seeded_facilities()
     ordered = sorted(
         store.phc_facilities.values(),

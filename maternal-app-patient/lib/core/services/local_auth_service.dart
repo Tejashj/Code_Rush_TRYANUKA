@@ -35,7 +35,7 @@ abstract final class LocalAuthService {
       _prefs?.getString(_nameKey) ?? (isAshaWorker ? 'ASHA Worker' : 'Mother');
 
   static String get currentDistrict =>
-      _prefs?.getString(_districtKey) ?? 'malnad';
+      _prefs?.getString(_districtKey) ?? 'chiguru';
 
   /// For mothers, returns their own [currentUserId].
   /// For ASHA workers, returns the selected mother's ID (or falls back to [currentUserId]).
